@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<script>window.QR_STUDIO_CONFIG={base_url:"https://qr.romelltextil.com",github:{owner:"Isaacan123",repo:"qr-studio",branch:"main",carpeta:""}};</script>
+<script>window.QR_STUDIO_CONFIG={base_url:"https://qr.romelltextil.com",github:{owner:"Isaacan123",repo:"qr-studio",branch:"main",carpeta:""},sitios:[{id:"romell",nombre:"Romell Textil",base_url:"https://qr.romelltextil.com",repo:"qr-studio",carpeta:""},{id:"sustentabll",nombre:"SUSTENTABLL",base_url:"https://qr.sustentabll.com",repo:"qr-sustentabll",carpeta:"",detectar:"sustentab"}]};</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Poppins:wght@400;500;600;700&family=Bricolage+Grotesque:wght@500;800&family=Cormorant+Garamond:wght@500;600;700&family=Playfair+Display:wght@500;700&family=Great+Vibes&display=swap">
 <title>QR Studio</title>
@@ -1007,8 +1007,14 @@ let DB = { base_url: "https://www.tuempresa.com/qrs", qrs: [] };
 let V = { vista: "inicio", id: null, paso: 1, tab: "personalizado", sub: "personalizacion", abiertos: {} };
 const $ = id => document.getElementById(id);
 const Q = () => DB.qrs.find(x => x.id === V.id);
+/* ---------- marcas / dominios (cada QR se publica en el sitio de su marca) ---------- */
+const SITIOS = () => ((window.QR_STUDIO_CONFIG || {}).sitios || []).filter(x => x && x.id && x.base_url);
+const sitioPorId = id => { const L = SITIOS(); return L.find(x => x.id === id) || L[0] || null; };
+const sitioDe = q => sitioPorId(q && q.sitio);
+const baseDe = q => { const x = sitioDe(q); return x ? x.base_url : DB.base_url; };
+const cfgSitio = id => { const c = GH.cfg(), x = sitioPorId(id); return x && x.repo ? { ...c, repo: x.repo, carpeta: x.carpeta != null ? x.carpeta : c.carpeta } : c; };
 function nuevoQR(tipo) {
-  return { id: uid(), tipo, nombre: "", slug: "", editable: false, creado: Date.now(), c: clonar(TIPOS[tipo].def), pagina: clonar(PAGINA_BASE), d: clonar(DISENO_BASE),
+  return { id: uid(), tipo, nombre: "", slug: "", sitio: DB.ultimoSitio || (SITIOS()[0] || {}).id || "", editable: false, creado: Date.now(), c: clonar(TIPOS[tipo].def), pagina: clonar(PAGINA_BASE), d: clonar(DISENO_BASE),
     seg: { activa: false, clave: "" }, prog: { activarEn: false, inicio: "", pausarEn: false, fin: "", pausado: false, mensaje: "Este código no está disponible por ahora." } };
 }
 function ejemplos() {
@@ -1118,8 +1124,8 @@ function vistaInicio(m) {
   if (!DB.qrs.length) { m.append(el("div", "vacio", `<h3>Aún no tienes QRs</h3><p class="muted">Crea el primero con “+ Nuevo QR”.</p>`)); return; }
   const g = el("div", "lista");
   DB.qrs.slice().sort((a, b) => b.creado - a.creado).forEach(q => {
-    const t = TIPOS[q.tipo], dst = usaPagina(q) ? urlPagina(q, DB.base_url) : "Datos dentro del QR (no necesita internet)";
-    let mini = ""; try { mini = svgQR(contenidoQR(q, DB.base_url), q.d).svg; } catch (e) { mini = "<p class='muted'>Falta contenido</p>"; }
+    const t = TIPOS[q.tipo], dst = usaPagina(q) ? urlPagina(q, baseDe(q)) : "Datos dentro del QR (no necesita internet)";
+    let mini = ""; try { mini = svgQR(contenidoQR(q, baseDe(q)), q.d).svg; } catch (e) { mini = "<p class='muted'>Falta contenido</p>"; }
     const c = el("div", "tarj", `<div class="mini">${mini}</div><div class="fila" style="gap:8px"><span style="width:22px;height:22px;display:inline-flex">${svgIco(t.i, t.c)}</span><b>${esc(q.nombre || t.n)}</b></div><div class="muted">${esc(t.n)}${q.seg.activa && usaPagina(q) ? " · 🔒 con contraseña" : ""}</div><div class="dst">${esc(dst)}</div><div class="pub"></div><div class="fila"></div><div class="confirma"></div>`);
     const caja = c.querySelector(".pub");
     if (usaPagina(q)) estadoPublicacion(q, caja);
@@ -1135,7 +1141,7 @@ function vistaInicio(m) {
       k.innerHTML = `<div class="av">¿Eliminar este QR?${enGH ? " Su página está publicada en GitHub." : ""}<div class="fila" style="margin-top:8px">${enGH ? '<button class="btn rojo" data-a="gh" type="button">Eliminar y quitar su página</button>' : ""}<button class="btn rojo" data-a="solo" type="button">${enGH ? "Eliminar solo de aquí" : "Sí, eliminar"}</button><button class="btn" data-a="no" type="button">No</button></div></div>`;
       k.querySelectorAll("button").forEach(x => x.onclick = async () => {
         const a = x.dataset.a; if (a === "no") { k.innerHTML = ""; return; }
-        if (a === "gh") { x.disabled = true; const ok = await publicarUI([], caja, [q.pub.slug]); if (!ok) return; }
+        if (a === "gh") { x.disabled = true; const ok = await publicarUI([], caja, [q.pub.slug], cfgSitio(q.pub.sitio || q.sitio)); if (!ok) return; }
         DB.qrs = DB.qrs.filter(y => y.id !== q.id); guardar(); pintar();
       });
     }, "btn rojo");
@@ -1148,7 +1154,7 @@ async function estadoPublicacion(q, caja) {
   const e = estadoPub(q);
   if (e === "publicada") { caja.innerHTML = `<span class="estado ok" style="margin:0">✓ Publicada${q.pub.fecha ? " · " + new Date(q.pub.fecha).toLocaleString("es-MX", { dateStyle: "short", timeStyle: "short" }) : ""}</span>`; return; }
   if (e === "cambios") { caja.innerHTML = `<div class="av" style="margin:0">● <b>Cambios sin publicar.</b> El QR funciona, pero muestra la versión anterior.</div>`; return; }
-  const u = urlPagina(q, DB.base_url);
+  const u = urlPagina(q, baseDe(q));
   const msg = `<div class="av" style="margin:0">⚠ <b>Falta publicar su página.</b> Si escaneas este QR verás “todavía no tiene página”. ${GH.listo() ? "Toca <b>Publicar</b>." : "Conecta GitHub en <b>Ajustes</b> para publicar con un clic, o usa Exportar todo (ZIP)."}</div>`;
   if (!/^https:\/\//.test(u)) { caja.innerHTML = msg; return; }
   caja.innerHTML = `<span class="muted">Revisando si está publicada…</span>`;
@@ -1185,7 +1191,7 @@ function vistaAjustes(m) {
   const ow = $("gh_owner"), re = $("gh_repo"), br = $("gh_branch"), di = $("gh_dir"), tk = $("gh_token"), rc = $("gh_rec");
   ow.value = c.owner; re.value = c.repo; br.value = c.branch; di.value = c.carpeta; rc.checked = GH.recordado() || !GH.token();
   tk.placeholder = GH.token() ? "•••••••• (guardada; escribe otra para cambiarla)" : "github_pat_…";
-  $("gh_repo_txt").textContent = c.repo || "tu repositorio";
+  $("gh_repo_txt").textContent = SITIOS().length ? [...new Set([c.repo, ...SITIOS().map(x => x.repo).filter(Boolean)])].join(" y ") : (c.repo || "tu repositorio");
   const est = (h) => $("gh_estado").innerHTML = h;
   est(GH.listo() ? `<div class="estado ok" style="margin:0 0 6px">✓ Conectado a ${esc(c.owner)}/${esc(c.repo)} (rama ${esc(c.branch)}).</div>` : `<div class="av info" style="margin:0 0 6px">Conecta tu repositorio una vez y publica cada QR con un clic. Necesitas una clave de acceso de GitHub (abajo te explicamos cómo crearla).</div>`);
   $("gh_probar").onclick = async () => {
@@ -1213,6 +1219,12 @@ function vistaAjustes(m) {
       try { await GH.api(`${R}/git/blobs`, { method: "POST", body: JSON.stringify({ content: "", encoding: "base64" }) }); } // prueba de escritura (no cambia nada visible)
       catch (e) { if (e.status === 403 || e.status === 404) throw new Error(`La clave (cuenta @${login}) puede ver ${cfg.repo} pero no escribir. En GitHub abre la clave y en “Repository permissions → Contents” elige “Read and write”.`); throw e; }
       DB.github = { ...cfg, owner: repo.owner.login, repo: repo.name, ok: true }; guardar();
+      const sinAcceso = [];
+      for (const x of SITIOS()) if (x.repo && x.repo !== repo.name) { try { await GH.api(`/repos/${encodeURIComponent(repo.owner.login)}/${encodeURIComponent(x.repo)}`); } catch (e) { sinAcceso.push(x); } }
+      if (sinAcceso.length) {
+        est(`<div class="estado ok" style="margin:0 0 6px">✓ Conectado a ${esc(repo.full_name)} con la cuenta @${esc(login)}.</div><div class="av" style="margin:0">Falta un paso para publicar los QR de ${sinAcceso.map(x => "<b>" + esc(x.nombre || x.id) + "</b>").join(", ")}: en GitHub abre tu clave (Settings → Developer settings → Fine-grained tokens), en “Repository access” agrega ${sinAcceso.map(x => "<b>" + esc(x.repo) + "</b>").join(", ")} y guarda. No necesitas crear una clave nueva.</div>`);
+        tk.value = ""; tk.placeholder = "•••••••• (guardada; escribe otra para cambiarla)"; return;
+      }
       const pages = ghPagesURL(DB.github);
       est(`<div class="estado ok" style="margin:0 0 6px">✓ Conectado a ${esc(repo.full_name)} con la cuenta @${esc(login)}. Ya puedes publicar desde Mis QRs.</div>` + (pages !== DB.base_url.replace(/\/+$/, "") ? `<div class="av" style="margin-top:6px">Tus páginas en GitHub Pages quedarán en <b>${esc(pages)}</b>, pero tu base_url es <b>${esc(DB.base_url)}</b>. <button class="btn" id="gh_usar" type="button">Usar ${esc(pages)}</button></div>` : ""));
       if ($("gh_usar")) $("gh_usar").onclick = () => { DB.base_url = pages; $("aj_base").value = pages; guardar(); av(); $("gh_usar").parentElement.remove(); };
@@ -1220,6 +1232,10 @@ function vistaAjustes(m) {
     } catch (e) { DB.github = { ...cfg, ok: false }; guardar(); est(`<div class="av">✗ ${esc(e.message)}</div>`); }
   };
   $("gh_olvidar").onclick = () => { GH.guardarToken(""); if (DB.github) DB.github.ok = false; guardar(); tk.value = ""; tk.placeholder = "github_pat_…"; est(`<div class="av info">Clave borrada de este dispositivo.</div>`); };
+  if (SITIOS().length) {
+    $("aj_base").closest(".caja").innerHTML = `<h3 style="margin-top:0">Marcas y dominios</h3><div class="muted" style="line-height:1.9">${SITIOS().map(x => `<b>${esc(x.nombre || x.id)}</b>: ${esc(x.base_url.replace(/\/+$/, ""))}/… <span style="opacity:.7">(repositorio ${esc(x.repo || c.repo)})</span>`).join("<br>")}</div><div class="ayuda">Cada QR elige su marca en el paso 2. Ese dominio es el que se ve al escanearlo.</div>`;
+    return;
+  }
   const i = $("aj_base"); i.value = DB.base_url;
   const av = () => { const b = DB.base_url; $("aj_av").innerHTML = !/^https:\/\//.test(b) ? `<div class="av">Usa una dirección completa que empiece con https:// (la contraseña de las páginas solo funciona con https).</div>` : /tuempresa\.com/.test(b) ? `<div class="av">Todavía es la dirección de ejemplo.</div>` : `<div class="av info">Las páginas quedarán en ${esc(b.replace(/\/+$/, ""))}/…</div>`; };
   i.oninput = () => { DB.base_url = i.value.trim(); guardar(); av(); }; av();
@@ -1336,7 +1352,7 @@ function errores(q) {
     if (!slugOk(q.slug)) e.push("La dirección de la página solo puede tener minúsculas, números y guiones.");
     else if (["q", "img", "css", "js", "media", "assets", "estudio", "index", "404", "cname"].includes(q.slug)) e.push(`“${q.slug}” es un nombre reservado del sitio: usa otro para la dirección de la página.`);
     if (q.seg && q.seg.activa && (q.seg.clave || "").length < 4) e.push("La contraseña de la página debe tener al menos 4 caracteres.");
-    else if (DB.qrs.some(x => x.id !== q.id && x.slug === q.slug && usaPagina(x))) e.push("Otra página ya usa esa dirección.");
+    if (DB.qrs.some(x => x.id !== q.id && x.slug === q.slug && usaPagina(x) && baseDe(x) === baseDe(q))) e.push("Otra página ya usa esa dirección.");
   }
   try { TIPOS[q.tipo].datos && !usaPagina(q) && QRGen.make(TIPOS[q.tipo].datos(q.c), "M"); } catch (er) { e.push("El contenido es demasiado largo para un QR."); }
   return e;
@@ -1370,7 +1386,13 @@ function formulario(izq, q, rehacer) {
   }
   if (usaPagina(q)) {
     if (!q.slug) q.slug = slugLibre(q.nombre || t.n, q.id);
-    const s = el("div", "", `<label class="l">Dirección de la página</label><div class="hex" style="max-width:none;padding-left:12px"><span class="muted" style="white-space:nowrap">${esc(DB.base_url.replace(/\/+$/, ""))}/</span><input id="slug" type="text"></div><div class="ayuda">No la cambies después de imprimir el QR.</div>`);
+    if (SITIOS().length > 1) {
+      const m = el("div", "", `<label class="l">Marca del QR (dominio que se ve al escanear)</label><select id="sitio">${SITIOS().map(x => `<option value="${esc(x.id)}">${esc(x.nombre || x.id)} · ${esc(x.base_url.replace(/^https?:\/\//, ""))}</option>`).join("")}</select><div class="ayuda">Elige la empresa de este QR. No la cambies después de imprimirlo.</div>`);
+      const sel = m.querySelector("select"); sel.value = sitioDe(q).id;
+      sel.onchange = () => { q.sitio = sel.value; DB.ultimoSitio = sel.value; guardar(); rehacer(); actualizarVista(); };
+      izq.insertBefore(m, izq.children[2] || null);   // arriba, junto al nombre del QR
+    }
+    const s = el("div", "", `<label class="l">Dirección de la página</label><div class="hex" style="max-width:none;padding-left:12px"><span class="muted" style="white-space:nowrap">${esc(baseDe(q).replace(/\/+$/, ""))}/</span><input id="slug" type="text"></div><div class="ayuda">No la cambies después de imprimir el QR.</div>`);
     const si = s.querySelector("input"); si.value = q.slug; si.oninput = () => { q.slug = slugify(si.value); guardar(); actualizarVista(); }; si.onblur = () => si.value = q.slug;
     izq.append(s);
     if (!esRedireccion(q)) disenoPagina(izq, q, rehacer);
@@ -1463,10 +1485,10 @@ function _vista() {
       vp.querySelectorAll("a").forEach(a => a.addEventListener("click", e => e.preventDefault()));
     } else {
       let txt = "", err = "";
-      try { txt = contenidoQR(q, DB.base_url); } catch (e) { err = e.message; }
+      try { txt = contenidoQR(q, baseDe(q)); } catch (e) { err = e.message; }
       const que = { web: "Abre el sitio web", whatsapp: "Abre un chat de WhatsApp", ubicacion: "Abre el mapa", email: "Abre un correo nuevo", sms: "Abre un SMS nuevo", wifi: "Conecta el celular a la red WiFi", vcard: "Ofrece guardar el contacto", pago: "Abre tu link de pago" }[q.tipo] || "";
       let mini = ""; try { mini = svgQR(txt, q.d).svg; } catch (e) { err = err || "El contenido es demasiado largo."; }
-      vp.innerHTML = `<div class="vista"><div class="qr" style="max-width:220px;margin:0 auto">${mini}</div><h3>Al escanear</h3><p>${esc(esRedireccion(q) ? "Pasa por tu página y luego: " + que.toLowerCase() : que)}</p><div class="mono">${esc(esRedireccion(q) ? TIPOS[q.tipo].datos(q.c) : txt)}</div>${err ? `<div class="err">${esc(err)}</div>` : ""}<p class="muted">${usaPagina(q) ? "Código editable: apunta a " + esc(urlPagina(q, DB.base_url)) : "Los datos van dentro del QR: funciona sin internet y no se puede cambiar después."}</p></div>`;
+      vp.innerHTML = `<div class="vista"><div class="qr" style="max-width:220px;margin:0 auto">${mini}</div><h3>Al escanear</h3><p>${esc(esRedireccion(q) ? "Pasa por tu página y luego: " + que.toLowerCase() : que)}</p><div class="mono">${esc(esRedireccion(q) ? TIPOS[q.tipo].datos(q.c) : txt)}</div>${err ? `<div class="err">${esc(err)}</div>` : ""}<p class="muted">${usaPagina(q) ? "Código editable: apunta a " + esc(urlPagina(q, baseDe(q))) : "Los datos van dentro del QR: funciona sin internet y no se puede cambiar después."}</p></div>`;
     }
   }
   if (V.paso === 3 && $("vq")) vistaQR(q);
@@ -1624,10 +1646,10 @@ function paso3(m, q) {
   der.innerHTML = `<div class="pegajoso"><h3 style="text-align:center;margin-top:0;font-size:20px;font-weight:600">Vista previa</h3><div class="vista"><div class="qr" id="vq"></div><div class="estado" id="vqe"></div><div class="avisos" id="vqa"></div>
   <div class="fila" style="justify-content:center;margin-top:14px"><select id="tam" style="width:auto"><option value="512">512 px</option><option value="1024" selected>1024 px</option><option value="2048">2048 px</option></select><button class="btn azul" id="bpng" style="padding:11px 20px">${svgIco("descarga", "#fff")} Descargar QR</button></div>
   ${usaPagina(q) ? '<div class="fila" style="justify-content:center;margin-top:10px"><button class="btn neg" id="bgh">' + (estadoPub(q) === "publicada" ? "✓ Publicado · volver a publicar" : estadoPub(q) === "cambios" ? "Publicar cambios en GitHub" : "Publicar en GitHub") + '</button></div><div id="ghpub" style="margin-top:8px"></div>' : ""}<div class="fila" style="justify-content:center;margin-top:10px"><button class="btn" id="bsvg">SVG</button>${usaPagina(q) ? '<button class="btn" id="bzip">Paquete (ZIP)</button>' : ""}</div>
-  <div class="muted" style="margin-top:10px;word-break:break-all">${esc(usaPagina(q) ? "Abre: " + urlPagina(q, DB.base_url) : "Datos dentro del QR")}</div></div></div>`;
+  <div class="muted" style="margin-top:10px;word-break:break-all">${esc(usaPagina(q) ? "Abre: " + urlPagina(q, baseDe(q)) : "Datos dentro del QR")}</div></div></div>`;
   $("bpng").querySelector("svg").style.cssText = "width:18px;height:18px";
   $("bpng").onclick = () => descargarPNG(q, +$("tam").value);
-  $("bsvg").onclick = () => bajar(nombreArchivo(q) + ".svg", svgQR(contenidoQR(q, DB.base_url), q.d).svg);
+  $("bsvg").onclick = () => bajar(nombreArchivo(q) + ".svg", svgQR(contenidoQR(q, baseDe(q)), q.d).svg);
   if ($("bzip")) $("bzip").onclick = () => exportar([q], "qr-" + nombreArchivo(q) + ".zip");
   if ($("bgh")) $("bgh").onclick = async () => { $("bgh").disabled = true; const ok = await publicarUI([q], $("ghpub")); $("bgh").disabled = false; if (ok) $("bgh").textContent = "✓ Publicado · volver a publicar"; };
   actualizarVista();
@@ -1688,7 +1710,7 @@ async function galeriaEstilos(cont, q) {
     cont.append(inputArchivo("image/png,image/jpeg,image/webp", async fs => { const img = await procesarImagen(fs[0], 1000); q.d.marca.logo = img; const col = await coloresDeLogo(img); aplicarEstilo(q, estilosRapidos(img, col)[0][1]); guardar(); pintar(); }));
     return;
   }
-  const col = await coloresDeLogo(logo), txt = contenidoQR(q, DB.base_url), g = el("div", "estilos");
+  const col = await coloresDeLogo(logo), txt = contenidoQR(q, baseDe(q)), g = el("div", "estilos");
   estilosRapidos(logo, col).forEach(([nombre, est]) => {
     let svg = ""; try { svg = svgQR(txt, est).svg; } catch (e) { return; }
     const igual = q.d.modo === est.modo && ["modulos", "marcoEsq", "puntoEsq", "cMod", "cMarco"].every(k => q.d[k] === est[k]) && (est.modo !== "marca" || (q.d.marca.forma === est.marca.forma && q.d.marca.punto === est.marca.punto));
@@ -1710,7 +1732,7 @@ async function leerQR(canvas) {
 }
 async function vistaQR(q) {
   let txt, r;
-  try { txt = contenidoQR(q, DB.base_url); r = svgQR(txt, q.d); } catch (e) { $("vq").innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
+  try { txt = contenidoQR(q, baseDe(q)); r = svgQR(txt, q.d); } catch (e) { $("vq").innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
   $("vq").innerHTML = r.svg;
   // avisos de color
   const d = q.d, av = [];
@@ -1721,7 +1743,7 @@ async function vistaQR(q) {
     else if (contraste(d.cMod, fondo) < 3 || (d.degradado && contraste(d.cMod2, fondo) < 3)) av.push("Poco contraste entre los módulos y el fondo: usa un color más oscuro o un fondo más claro.");
   } else if (lum(d.cMod) > .25) av.push("El color de los puntos es claro: elige uno más oscuro para que se lea bien sobre tu imagen.");
   if (contraste(d.cMarco, fondo) < 3 || contraste(d.cPunto, fondo) < 3) av.push("Las esquinas tienen poco contraste con el fondo.");
-  if (usaPagina(q) && /tuempresa\.com/.test(DB.base_url)) av.push("Tu dirección de publicación todavía es la de ejemplo: cámbiala en Ajustes antes de imprimir.");
+  if (usaPagina(q) && /tuempresa\.com/.test(baseDe(q))) av.push("Tu dirección de publicación todavía es la de ejemplo: cámbiala en Ajustes antes de imprimir.");
   if (q.seg.activa && usaPagina(q) && (q.seg.clave || "").length < 4) av.push("La contraseña debe tener al menos 4 caracteres.");
   $("vqa").innerHTML = av.map(a => `<div class="av">${esc(a)}</div>`).join("");
   // verificacion de lectura
@@ -1792,8 +1814,8 @@ async function shaGit(bytes) {
 }
 
 /* publica las paginas de "lista" y quita las carpetas de "quitar" en UN solo commit */
-async function ghPublicar(lista, quitar = [], aviso = () => { }, intento = 1) {
-  const c = GH.cfg(), R = `/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}`;
+async function ghPublicar(lista, quitar = [], aviso = () => { }, intento = 1, c = GH.cfg()) {
+  const R = `/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}`;
   aviso("Conectando con GitHub…");
   const ref = await GH.api(`${R}/git/ref/heads/${encodeURIComponent(c.branch)}`);
   const base = ref.object.sha;
@@ -1819,21 +1841,21 @@ async function ghPublicar(lista, quitar = [], aviso = () => { }, intento = 1) {
   }
   for (const slug of quitar) { const dir = dirPag(c, slug); for (const ruta of existentes.keys()) if (ruta.startsWith(dir)) entradas.push({ path: ruta, mode: "100644", type: "blob", sha: null }); }
   if (!existentes.has(".nojekyll")) { const b = await GH.api(`${R}/git/blobs`, { method: "POST", body: JSON.stringify({ content: "", encoding: "base64" }) }); entradas.push({ path: ".nojekyll", mode: "100644", type: "blob", sha: b.sha }); }
-  const marcar = () => { const ahora = Date.now(); lista.forEach(q => q.pub = { huella: huellaQR(q), slug: q.slug, fecha: ahora }); guardar(); };
+  const marcar = () => { const ahora = Date.now(); lista.forEach(q => q.pub = { huella: huellaQR(q), slug: q.slug, sitio: (sitioDe(q) || {}).id || "", fecha: ahora }); guardar(); };
   if (!entradas.length) { marcar(); return { sinCambios: true, subidos, iguales }; }
   aviso("Guardando en GitHub…");
   const tree = await GH.api(`${R}/git/trees`, { method: "POST", body: JSON.stringify({ base_tree: com.tree.sha, tree: entradas }) });
   const nombres = lista.map(q => q.slug).concat(quitar.map(s => "quitar " + s)).join(", ");
   const commit = await GH.api(`${R}/git/commits`, { method: "POST", body: JSON.stringify({ message: `QR Studio: ${lista.length ? "publicar " : ""}${nombres}`.slice(0, 200), tree: tree.sha, parents: [base] }) });
   try { await GH.api(`${R}/git/refs/heads/${encodeURIComponent(c.branch)}`, { method: "PATCH", body: JSON.stringify({ sha: commit.sha }) }); }
-  catch (e) { if ((e.status === 422 || e.status === 409) && intento < 3) return ghPublicar(lista, quitar, aviso, intento + 1); throw e; }
+  catch (e) { if ((e.status === 422 || e.status === 409) && intento < 3) return ghPublicar(lista, quitar, aviso, intento + 1, c); throw e; }
   marcar();
   return { commit: commit.sha, subidos, iguales, borrados: entradas.filter(e => e.sha === null).length };
 }
 
 /* espera a que GitHub Pages muestre la pagina nueva */
 async function esperarEnLinea(q, alCambiar, maxSeg = 240) {
-  const u = urlPagina(q, DB.base_url);
+  const u = urlPagina(q, baseDe(q));
   if (!/^https:\/\//.test(u)) { alCambiar("publicado"); return; }
   const t0 = Date.now(), ver = q.pub && q.pub.fecha;
   while (Date.now() - t0 < maxSeg * 1000) {
@@ -1850,6 +1872,7 @@ async function esperarEnLinea(q, alCambiar, maxSeg = 240) {
 /* estado de cada QR con pagina */
 function estadoPub(q) {
   if (!usaPagina(q)) return "nopagina";
+  if (q.pub && q.pub.sitio && sitioDe(q) && q.pub.sitio !== sitioDe(q).id) return "nueva";   // cambio de marca: va a otro sitio
   if (q.pub && q.pub.slug === q.slug && q.pub.huella === huellaQR(q)) return "publicada";
   if (q.pub && q.pub.slug === q.slug) return "cambios";
   return "nueva";
@@ -1866,9 +1889,9 @@ function datosNube(q) {
   return JSON.stringify({ app: "qr-studio", v: 1, qr: resto });
 }
 async function leerNube(q) {
-  if (!/^https:\/\//.test(DB.base_url || "")) return null;
+  if (!/^https:\/\//.test(baseDe(q) || "")) return null;
   try {
-    const r = await fetch(urlPagina(q, DB.base_url) + "qr.json?v=" + Date.now(), { cache: "no-store" });
+    const r = await fetch(urlPagina(q, baseDe(q)) + "qr.json?v=" + Date.now(), { cache: "no-store" });
     if (!r.ok) return null;
     const j = await r.json();
     return j && j.app === "qr-studio" ? j : null;
@@ -1890,7 +1913,7 @@ function aplicarCorrecciones(q, lista) {
 async function sincronizar(lista = DB.qrs, preguntar = false) {
   const cambiados = [];
   for (const q of lista) {
-    if (!usaPagina(q) || !q.pub || q.pub.slug !== q.slug || (q.seg && q.seg.activa)) continue;
+    if (!usaPagina(q) || !q.pub || q.pub.slug !== q.slug || estadoPub(q) === "nueva" || (q.seg && q.seg.activa)) continue;
     const j = await leerNube(q); if (!j) continue;
     if (j.qr && j.qr.slug === q.slug) {
       const remota = huellaQR(j.qr);
@@ -1900,7 +1923,7 @@ async function sincronizar(lista = DB.qrs, preguntar = false) {
         const usarRemota = confirm(`“${q.nombre || q.slug}” se cambió desde otro lugar después de tu última publicación, y aquí también tienes cambios sin publicar.\n\nAceptar = usar la versión publicada (se pierden tus cambios de aquí).\nCancelar = no publicar todavía.`);
         if (!usarRemota) return { cambiados, cancelado: true };
       }
-      const conserva = { id: q.id, pub: q.pub };
+      const conserva = { id: q.id, pub: q.pub, sitio: q.sitio };
       Object.keys(q).forEach(k => delete q[k]);
       Object.assign(q, j.qr, conserva);
       q.pub = { ...q.pub, huella: huellaQR(q) };
@@ -1917,7 +1940,7 @@ async function sincronizar(lista = DB.qrs, preguntar = false) {
   return { cambiados, cancelado: false };
 }
 
-async function publicarUI(lista, caja, quitar = []) {
+async function publicarUI(lista, caja, quitar = [], cQuitar = null) {
   if (!GH.listo()) { toast("Primero conecta tu GitHub en Ajustes"); ir("ajustes"); return false; }
   if (lista.length) {
     if (caja) caja.innerHTML = `<div class="av info" style="margin:0">⏳ Revisando la versión publicada…</div>`;
@@ -1932,7 +1955,15 @@ async function publicarUI(lista, caja, quitar = []) {
   if (malos.length) { toast("Revisa antes de publicar: " + malos.map(q => q.nombre || TIPOS[q.tipo].n).join(", ")); return false; }
   const pinta = h => { if (caja) caja.innerHTML = h; };
   try {
-    const r = await ghPublicar(lista, quitar, t => { pinta(`<div class="av info" style="margin:0">⏳ ${esc(t)}</div>`); toast(t); });
+    const aviso = t => { pinta(`<div class="av info" style="margin:0">⏳ ${esc(t)}</div>`); toast(t); };
+    const grupos = new Map();
+    for (const q of lista) { const id = (sitioDe(q) || {}).id || ""; if (!grupos.has(id)) grupos.set(id, []); grupos.get(id).push(q); }
+    const r = { sinCambios: true, subidos: 0 };
+    for (const [id, g] of grupos) {
+      const c = cfgSitio(id), x = await ghPublicar(g, [], t => aviso(SITIOS().length > 1 ? `${(sitioPorId(id) || {}).nombre || c.repo}: ${t}` : t), 1, c);
+      r.sinCambios = r.sinCambios && !!x.sinCambios; r.subidos += x.subidos || 0;
+    }
+    if (quitar.length) await ghPublicar([], quitar, aviso, 1, cQuitar || GH.cfg());
     if (!lista.length) { pinta(""); toast("Listo: se quitó de GitHub"); return true; }
     toast(r.sinCambios ? "Ya estaba publicado, sin cambios" : `Publicado en GitHub (${r.subidos} archivo(s) nuevos)`);
     if (lista.length === 1) {
@@ -1959,7 +1990,7 @@ async function bajar(nombre, data) {
   a.href = URL.createObjectURL(blob); a.download = nombre; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 async function descargarPNG(q, px) {
-  try { const r = svgQR(contenidoQR(q, DB.base_url), q.d); const c = await canvasDe(r.svg, px, q.d.transparente && q.d.modo !== "marca" ? null : "#ffffff"); bajar(nombreArchivo(q) + ".png", await pngBlob(c)); }
+  try { const r = svgQR(contenidoQR(q, baseDe(q)), q.d); const c = await canvasDe(r.svg, px, q.d.transparente && q.d.modo !== "marca" ? null : "#ffffff"); bajar(nombreArchivo(q) + ".png", await pngBlob(c)); }
   catch (e) { toast(e.message); }
 }
 async function exportar(lista, nombreZip) {
@@ -1970,13 +2001,13 @@ async function exportar(lista, nombreZip) {
   const lee = ["QR STUDIO - paquete exportado", "", "q/         -> paginas de tus QR. En GitHub: Add file > Upload files y arrastra la carpeta q completa.", "              Deben quedar en: " + DB.base_url + "/", "qrs/       -> codigos QR en PNG (imprimir) y SVG (imprenta). No hace falta subirlos.", "respaldo.json -> para volver a abrir todo en QR Studio (Importar respaldo)", "", "Codigos:"];
   for (const q of lista) {
     let n = nombreArchivo(q), i = 2; while (usados.has(n)) n = nombreArchivo(q) + "-" + i++; usados.add(n);
-    const r = svgQR(contenidoQR(q, DB.base_url), q.d);
+    const r = svgQR(contenidoQR(q, baseDe(q)), q.d);
     const c = await canvasDe(r.svg, 1024, q.d.transparente && q.d.modo !== "marca" ? null : "#ffffff");
     A.push([`${R}qrs/${n}.png`, new Uint8Array(await (await pngBlob(c)).arrayBuffer())], [`${R}qrs/${n}.svg`, r.svg]);
     if (usaPagina(q)) {
       const p = await paginaFinal(q);
       A.push([`${R}q/${q.slug}/index.html`, p.html]); p.files.forEach(([f, b]) => A.push([`${R}q/${q.slug}/${f}`, b]));
-      lee.push(`- ${q.nombre || TIPOS[q.tipo].n}: ${urlPagina(q, DB.base_url)}${q.seg.activa ? " (con contrasena)" : ""}`);
+      lee.push(`- ${q.nombre || TIPOS[q.tipo].n}: ${urlPagina(q, baseDe(q))}${q.seg.activa ? " (con contrasena)" : ""}`);
     } else lee.push(`- ${q.nombre || TIPOS[q.tipo].n}: datos dentro del QR (no se publica nada)`);
   }
   A.push([`${R}respaldo.json`, JSON.stringify({ app: "qr-studio", version: 3, base_url: DB.base_url, qrs: lista })], [`${R}LEEME.txt`, lee.join("\r\n")]);
@@ -1993,6 +2024,18 @@ const exportarTodo = () => DB.qrs.length ? exportar(DB.qrs, "qr-studio-todo.zip"
   if (fijo && fijo.base_url) {
     if (DB.base_url !== fijo.base_url && (/github\.io|tuempresa\.com/.test(DB.base_url) || !DB.base_url)) { DB.base_url = fijo.base_url; guardar(); setTimeout(() => toast("Tus QR ahora usan la dirección oficial: " + fijo.base_url.replace(/^https:\/\//, "")), 800); }
     if (fijo.github && DB.github && DB.github.repo === fijo.github.repo && DB.github.carpeta !== fijo.github.carpeta) { DB.github.carpeta = fijo.github.carpeta; guardar(); }
+  }
+  if (SITIOS().length) {
+    let cambio = false;
+    for (const q of DB.qrs) {
+      if (!q.sitio || !SITIOS().some(x => x.id === q.sitio)) {
+        const txt = [q.nombre, q.slug, q.c && q.c.titulo, q.c && q.c.empresa].join(" ");
+        const marca = SITIOS().find(x => x.id !== SITIOS()[0].id && (x.detectar ? new RegExp(x.detectar, "i") : new RegExp(x.id, "i")).test(txt));
+        q.sitio = (marca || SITIOS()[0]).id; cambio = true;
+      }
+      if (q.pub && !q.pub.sitio) { q.pub.sitio = q.sitio; cambio = true; }
+    }
+    if (cambio) guardar();
   }
   const sitio = fijo ? "" : baseDelSitio();
   if (sitio && /tuempresa\.com/.test(DB.base_url) && /(github\.io|localhost|127\.0\.0\.1)$/.test(location.hostname)) { DB.base_url = sitio; guardar(); }
