@@ -1778,7 +1778,8 @@ const ghPagesURL = c => { const fijo = window.QR_STUDIO_CONFIG || {}; if (fijo.b
 
 /* huella del contenido publicado de un QR (para saber si hay cambios sin publicar) */
 function huellaQR(q) {
-  const s = JSON.stringify([q.tipo, q.slug, q.editable, q.c, q.pagina, q.seg, q.prog]);
+  const seg = q.seg && !q.seg.activa ? { ...q.seg, clave: "" } : q.seg;   // la clave solo cuenta si la proteccion esta activa
+  const s = JSON.stringify([q.tipo, q.slug, q.editable, q.c, q.pagina, seg, q.prog]);
   let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
   return (h >>> 0).toString(36) + ":" + s.length;
 }
@@ -1805,6 +1806,7 @@ async function ghPublicar(lista, quitar = [], aviso = () => { }, intento = 1) {
     n++; aviso(`Preparando ${n} de ${lista.length}: ${q.nombre || TIPOS[q.tipo].n}`);
     const p = await paginaFinal(q), dir = dirPag(c, q.slug);
     const archivos = [["index.html", enc.encode(p.html)], ...p.files];
+    const dn = datosNube(q); if (dn) archivos.push(["qr.json", enc.encode(dn)]);
     for (const [nom, bytes] of archivos) {
       const ruta = dir + nom; usados.add(ruta);
       const sha = await shaGit(bytes);
@@ -1852,8 +1854,80 @@ function estadoPub(q) {
   if (q.pub && q.pub.slug === q.slug) return "cambios";
   return "nueva";
 }
+/* ---------- copia de los datos junto a cada pagina (<slug>/qr.json) ----------
+   Asi la version publicada es la fuente de verdad: si alguien corrige la pagina
+   desde otro equipo (o se corrige directo en el repositorio), el generador trae
+   ese cambio en lugar de borrarlo al volver a publicar.
+   Las paginas con contrasena NO guardan copia (su contenido es secreto). */
+function datosNube(q) {
+  if (q.seg && q.seg.activa) return "";
+  const { pub, corr, ...resto } = q;
+  if (resto.seg && resto.seg.clave) resto.seg = { ...resto.seg, clave: "" };   // nunca publicar una contrasena guardada
+  return JSON.stringify({ app: "qr-studio", v: 1, qr: resto });
+}
+async function leerNube(q) {
+  if (!/^https:\/\//.test(DB.base_url || "")) return null;
+  try {
+    const r = await fetch(urlPagina(q, DB.base_url) + "qr.json?v=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) return null;
+    const j = await r.json();
+    return j && j.app === "qr-studio" ? j : null;
+  } catch (e) { return null; }
+}
+/* aplica correcciones sueltas: [{contiene, url}] sobre enlaces y redes */
+function aplicarCorrecciones(q, lista) {
+  let n = 0; const c = q.c || {};
+  const grupos = [c.enlaces, c.redes].filter(Array.isArray);
+  for (const k of lista || []) for (const g of grupos) for (const e of g)
+    if (e && typeof e.url === "string" && k.url && e.url !== k.url) {
+      const u = limpiarUrl(e.url), t = u + " " + u.replace(/\D/g, ""), todas = [].concat(k.contiene || []);
+      if (todas.length && todas.every(x => t.includes(x))) { e.url = k.url; n++; }
+    }
+  return n;
+}
+/* trae cambios de la version publicada.
+   preguntar=true: si tambien hay cambios locales sin publicar, pide confirmacion */
+async function sincronizar(lista = DB.qrs, preguntar = false) {
+  const cambiados = [];
+  for (const q of lista) {
+    if (!usaPagina(q) || !q.pub || q.pub.slug !== q.slug || (q.seg && q.seg.activa)) continue;
+    const j = await leerNube(q); if (!j) continue;
+    if (j.qr && j.qr.slug === q.slug) {
+      const remota = huellaQR(j.qr);
+      if (remota === q.pub.huella) continue;               // es lo mismo que publicamos desde aqui
+      if (estadoPub(q) === "cambios") {                    // los dos cambiaron
+        if (!preguntar) continue;
+        const usarRemota = confirm(`“${q.nombre || q.slug}” se cambió desde otro lugar después de tu última publicación, y aquí también tienes cambios sin publicar.\n\nAceptar = usar la versión publicada (se pierden tus cambios de aquí).\nCancelar = no publicar todavía.`);
+        if (!usarRemota) return { cambiados, cancelado: true };
+      }
+      const conserva = { id: q.id, pub: q.pub };
+      Object.keys(q).forEach(k => delete q[k]);
+      Object.assign(q, j.qr, conserva);
+      q.pub = { ...q.pub, huella: huellaQR(q) };
+      cambiados.push(q);
+    } else if (Array.isArray(j.correcciones) && j.id && q.corr !== j.id) {
+      const limpio = estadoPub(q) === "publicada";
+      aplicarCorrecciones(q, j.correcciones);
+      q.corr = j.id;
+      if (limpio) q.pub = { ...q.pub, huella: huellaQR(q) };   // la pagina publicada ya tiene la correccion
+      cambiados.push(q);
+    }
+  }
+  if (cambiados.length) guardar();
+  return { cambiados, cancelado: false };
+}
+
 async function publicarUI(lista, caja, quitar = []) {
   if (!GH.listo()) { toast("Primero conecta tu GitHub en Ajustes"); ir("ajustes"); return false; }
+  if (lista.length) {
+    if (caja) caja.innerHTML = `<div class="av info" style="margin:0">⏳ Revisando la versión publicada…</div>`;
+    const tr = await sincronizar(lista, true);
+    if (tr.cancelado) { if (caja) caja.innerHTML = ""; return false; }
+    if (tr.cambiados.length) {
+      if (caja) caja.innerHTML = `<div class="av info" style="margin:0">Se trajeron los cambios que ya estaban en la página publicada. Revísalos y vuelve a darle a publicar.</div>`;
+      pintar(); return false;
+    }
+  }
   const malos = lista.filter(q => errores(q).length);
   if (malos.length) { toast("Revisa antes de publicar: " + malos.map(q => q.nombre || TIPOS[q.tipo].n).join(", ")); return false; }
   const pinta = h => { if (caja) caja.innerHTML = h; };
@@ -1923,6 +1997,7 @@ const exportarTodo = () => DB.qrs.length ? exportar(DB.qrs, "qr-studio-todo.zip"
   const sitio = fijo ? "" : baseDelSitio();
   if (sitio && /tuempresa\.com/.test(DB.base_url) && /(github\.io|localhost|127\.0\.0\.1)$/.test(location.hostname)) { DB.base_url = sitio; guardar(); }
   pintar();
+  sincronizar().then(r => { if (r.cambiados.length) { pintar(); toast("Se actualizaron con la versión publicada: " + r.cambiados.map(q => q.nombre || q.slug).join(", ")); } });
 })();
 window.__qr = { get DB() { return DB; }, svgQR, canvasDe, paginaFinal, contenidoQR, usaPagina, TIPOS, nuevoQR, errores, zip, exportar, ir, V };
 
