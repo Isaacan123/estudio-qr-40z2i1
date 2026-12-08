@@ -1119,7 +1119,8 @@ function vistaInicio(m) {
   const bR = el("button", "btn", "Descargar respaldo"); bR.onclick = () => bajar("qr-studio-respaldo.json", JSON.stringify({ app: "qr-studio", version: 3, base_url: DB.base_url, qrs: DB.qrs }));
   const lI = el("label", "btn", `Importar respaldo<input type="file" accept="application/json,.json" style="display:none">`);
   lI.querySelector("input").onchange = async e => { try { const j = JSON.parse(await e.target.files[0].text()); if (!Array.isArray(j.qrs)) throw 0; DB = { ...DB, base_url: j.base_url || DB.base_url, qrs: j.qrs }; guardar(); pintar(); toast("Respaldo importado"); } catch (er) { toast("Ese archivo no es un respaldo válido"); } };
-  acc.append(bN, bP, bZ, bR, lI, zonaP); m.firstChild.append(acc);
+  const bT = el("button", "btn neg", "Editar un QR publicado"); bT.onclick = () => traerPublicado();
+  acc.append(bN, bT, bP, bZ, bR, lI, zonaP); m.firstChild.append(acc);
   if (!GH.listo() && DB.qrs.some(usaPagina)) { const a = el("div", "av info", `<b>Publica con un clic:</b> conecta tu GitHub una sola vez y tus QR se suben solos, sin ZIP. `); const b = el("button", "btn", "Conectar GitHub"); b.onclick = () => ir("ajustes"); a.append(b); a.style.marginTop = "12px"; m.append(a); }
   if (!DB.qrs.length) { m.append(el("div", "vacio", `<h3>Aún no tienes QRs</h3><p class="muted">Crea el primero con “+ Nuevo QR”.</p>`)); return; }
   const g = el("div", "lista");
@@ -1877,6 +1878,30 @@ function estadoPub(q) {
   if (q.pub && q.pub.slug === q.slug) return "cambios";
   return "nueva";
 }
+/* trae a este dispositivo un QR ya publicado (desde su direccion), para editarlo desde cualquier celular o computadora */
+async function traerPublicado(dir) {
+  dir = (dir || prompt("Pega la dirección que abre tu QR (por ejemplo https://qr.sustentabll.com/sustentabll/)") || "").trim();
+  if (!dir) return;
+  let u; try { u = new URL(/^https?:\/\//i.test(dir) ? dir : "https://" + dir); } catch (e) { return toast("Esa dirección no es válida"); }
+  const L = SITIOS().length ? SITIOS() : [{ id: "", base_url: DB.base_url }];
+  const x = L.find(k => { try { const b = new URL(k.base_url); return b.host === u.host && u.pathname.startsWith(b.pathname.replace(/\/?$/, "/")); } catch (e) { return false; } });
+  if (!x) return toast("Esa dirección no es de tus sitios (" + L.map(k => k.base_url.replace(/^https?:\/\//, "")).join(", ") + ")");
+  const resto = u.pathname.slice(new URL(x.base_url).pathname.replace(/\/?$/, "/").length), slug = resto.split("/").filter(Boolean)[0];
+  if (!slug) return toast("Falta el nombre de la página en la dirección");
+  toast("Buscando la página…");
+  const q0 = { slug, sitio: x.id }, j = await leerNube(q0);
+  if (!j || !j.qr) return toast("Esa página no tiene datos para editar todavía. Publícala una vez desde el navegador donde la creaste.");
+  let q = DB.qrs.find(k => k.slug === slug && (sitioDe(k) || {}).id === (x.id || (sitioDe(k) || {}).id) && usaPagina(k));
+  if (q && estadoPub(q) === "cambios" && !confirm(`Ya tienes “${q.nombre || slug}” en este dispositivo con cambios sin publicar. ¿Reemplazarlo por la versión publicada?`)) return;
+  const id = q ? q.id : uid();
+  if (!q) { q = {}; DB.qrs.unshift(q); }
+  Object.keys(q).forEach(k => delete q[k]);
+  Object.assign(q, j.qr, { id, sitio: x.id || j.qr.sitio });
+  q.pub = { slug, sitio: q.sitio, huella: huellaQR(q), fecha: Date.now() };
+  guardar(); toast("Listo: ya puedes editar “" + (q.nombre || slug) + "”");
+  V.id = q.id; ir("editor", { paso: 2 });
+}
+
 /* ---------- copia de los datos junto a cada pagina (<slug>/qr.json) ----------
    Asi la version publicada es la fuente de verdad: si alguien corrige la pagina
    desde otro equipo (o se corrige directo en el repositorio), el generador trae
@@ -2040,6 +2065,8 @@ const exportarTodo = () => DB.qrs.length ? exportar(DB.qrs, "qr-studio-todo.zip"
   const sitio = fijo ? "" : baseDelSitio();
   if (sitio && /tuempresa\.com/.test(DB.base_url) && /(github\.io|localhost|127\.0\.0\.1)$/.test(location.hostname)) { DB.base_url = sitio; guardar(); }
   pintar();
+  const ed = new URLSearchParams(location.search).get("editar");   // enlace directo: ?editar=qr.sustentabll.com/sustentabll/
+  if (ed) { history.replaceState(null, "", location.pathname); traerPublicado(ed); }
   sincronizar().then(r => { if (r.cambiados.length) { pintar(); toast("Se actualizaron con la versión publicada: " + r.cambiados.map(q => q.nombre || q.slug).join(", ")); } });
 })();
 window.__qr = { get DB() { return DB; }, svgQR, canvasDe, paginaFinal, contenidoQR, usaPagina, TIPOS, nuevoQR, errores, zip, exportar, ir, V };
