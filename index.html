@@ -318,6 +318,10 @@ const waLink = (num, msg) => /^https?:\/\//i.test(limpiarUrl(num)) ? limpiarUrl(
 
 /* ===================== iconos (genericos, propios) ===================== */
 const ICON = {
+  bolsa: '<path d="M6 8h12l-1.2 12.2a1 1 0 0 1-1 .8H8.2a1 1 0 0 1-1-.8L6 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',
+  persona: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+  flecha: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  chispa: '<path d="M12 3c.6 4.4 3.6 7.4 8 8-4.4.6-7.4 3.6-8 8-.6-4.4-3.6-7.4-8-8 4.4-.6 7.4-3.6 8-8z"/>',
   link: '<path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/>',
   file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
   cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>',
@@ -541,7 +545,8 @@ const PAGINA_BASE = {
   fondoTipo: "degradado", fondo: "#eef0f3", fondo2: "#e3e7ee", fondo3: "#dfe6f1",
   titulo: "#111827", texto: "#4b5563", btn: "#ffffff", btnTxt: "#111827", acento: "#111827",
   boton: "solido-izq", forma: "pildora", fuente: "sistema", fuenteTitulo: "sistema", mayus: false, subtitulos: false,
-  redesEstilo: "lista", animacion: true, decoracion: "ninguna", datos: [], logoSinFondo: false, portadaOriginal: ""
+  redesEstilo: "lista", animacion: true, decoracion: "ninguna", datos: [], logoSinFondo: false, portadaOriginal: "",
+  disposicion: "lista", acento2: "#ee6a44"
 };
 const FUENTES = {
   sistema: ['system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif', ""],
@@ -565,10 +570,16 @@ const PLANTILLAS = [
   ["pastel", "Pastel de vidrio", { cabecera: "avatar", fondoTipo: "degradado", fondo: "#f7c7cb", fondo2: "#bdd5ec", titulo: "#262626", texto: "#4a4a4a", btn: "#ffffff", btnTxt: "#262626", acento: "#262626", boton: "vidrio", forma: "redondeado", fuente: "cormorant", fuenteTitulo: "cormorant", mayus: false, subtitulos: false, redesEstilo: "iconos", decoracion: "ninguna", portadaColor: "#ffffff" }],
   ["elegante", "Elegante", { cabecera: "banner", fondoTipo: "color", fondo: "#f8f5f0", fondo2: "#d9cbbb", titulo: "#2a211c", texto: "#5b524c", btn: "#f8f5f0", btnTxt: "#2a211c", acento: "#2a211c", boton: "contorno", forma: "pildora", fuente: "poppins", fuenteTitulo: "script", mayus: true, subtitulos: false, redesEstilo: "iconos", decoracion: "ninguna", portadaColor: "#ffffff" }],
   ["animal", "Animal print", { cabecera: "avatar", fondoTipo: "animal", fondo: "#e2b98c", fondo2: "#3b2a20", fondo3: "#9a6a45", titulo: "#2a1d16", texto: "#5a463a", btn: "#fbf6ee", btnTxt: "#7a4a2c", acento: "#7a4a2c", boton: "alterno", forma: "pildora", fuente: "poppins", fuenteTitulo: "playfair", mayus: false, subtitulos: false, redesEstilo: "iconos", decoracion: "ninguna", portadaColor: "#fbf6ee" }],
-  ["marca", "Color de marca", { cabecera: "tarjeta", fondoTipo: "puntos", fondo: "#f3f6ef", fondo2: "#dcebd0", titulo: "#1f3311", texto: "#3f5a2c", btn: "#ffffff", btnTxt: "#1f3311", acento: "#4f8a2b", boton: "solido-izq", forma: "redondeado", fuente: "poppins", fuenteTitulo: "poppins", mayus: false, subtitulos: true, redesEstilo: "lista", decoracion: "ninguna", portadaColor: "#ffffff" }]
+  ["marca", "Color de marca", { cabecera: "tarjeta", fondoTipo: "puntos", fondo: "#f3f6ef", fondo2: "#dcebd0", titulo: "#1f3311", texto: "#3f5a2c", btn: "#ffffff", btnTxt: "#1f3311", acento: "#4f8a2b", boton: "solido-izq", forma: "redondeado", fuente: "poppins", fuenteTitulo: "poppins", mayus: false, subtitulos: true, redesEstilo: "lista", decoracion: "ninguna", portadaColor: "#ffffff" }],
+  /* plantillas de perfil: tarjetas con foto, botones principales, destacado, productos, boletin y galeria */
+  ["creador", "Creador", { disposicion: "perfil", cabecera: "burbuja", avatarAjuste: "cubrir", fondoTipo: "color", fondo: "#f3eee6", fondo2: "#e8e0d4", titulo: "#13261c", texto: "#4d5a52", btn: "#fbf8f3", btnTxt: "#13261c", acento: "#173d2c", acento2: "#ee6a44", boton: "solido-izq", forma: "redondeado", fuente: "dmsans", fuenteTitulo: "playfair", mayus: false, subtitulos: true, redesEstilo: "riel", decoracion: "ninguna", portadaColor: "#ffffff" }],
+  ["editorial", "Editorial", { disposicion: "perfil", cabecera: "heroe", avatarAjuste: "cubrir", fondoTipo: "color", fondo: "#f2ebe2", fondo2: "#e4d8ca", titulo: "#1f1a16", texto: "#5f554c", btn: "#fbf8f3", btnTxt: "#1f1a16", acento: "#161210", acento2: "#9c7b5c", boton: "solido-izq", forma: "redondeado", fuente: "dmsans", fuenteTitulo: "playfair", mayus: false, subtitulos: true, redesEstilo: "iconos", decoracion: "ninguna", portadaColor: "#ffffff" }]
 ];
+PLANTILLAS.forEach(x => { if (!x[2].disposicion) x[2].disposicion = "lista"; });
 const BOTONES = [["solido-izq", "Tarjeta con icono"], ["solido", "Sólido centrado"], ["vidrio", "Vidrio"], ["contorno", "Contorno elegante"], ["brillo", "Brillo (luz en el borde)"], ["lima", "Con dirección abajo"], ["alterno", "Alternado relleno/contorno"]];
-const CABECERAS = [["tarjeta", "Tarjeta grande"], ["avatar", "Círculo"], ["banner", "Portada + círculo"], ["ninguna", "Sin imagen"]];
+const CABECERAS = [["tarjeta", "Tarjeta grande"], ["avatar", "Círculo"], ["banner", "Portada + círculo"], ["heroe", "Foto grande que se desvanece"], ["burbuja", "Burbuja de vidrio"], ["ninguna", "Sin imagen"]];
+const DISPOSICIONES = [["lista", "Lista de botones"], ["perfil", "Perfil con tarjetas (fotos, destacado, tienda)"]];
+const ESTILOS_ENLACE = [["lista", "Tarjeta normal"], ["principal", "Botón principal (arriba)"], ["destacado", "Destacado con foto grande"], ["foto", "Tarjeta con foto (carrusel)"], ["producto", "Producto con precio"]];
 const FONDOS = [["color", "Color liso"], ["degradado", "Degradado"], ["malla", "Malla de colores (animada)"], ["oscuro", "Oscuro con luz"], ["puntos", "Puntos"], ["animal", "Animal print"]];
 const DECORACIONES = [["ninguna", "Ninguna"], ["garabato", "Garabato y flor"], ["brillos", "Destellos"]];
 
@@ -579,8 +590,8 @@ const conBase = p => Object.assign({}, PAGINA_BASE, p || {});
 
 const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
 const subDe = h => { try { if (/^tel:/i.test(h)) return h.slice(4); if (/^mailto:/i.test(h)) return h.slice(7).split("?")[0]; const u = new URL(h); return (u.hostname.replace(/^www\./, "") + (u.pathname.length > 1 ? u.pathname.replace(/\/$/, "") : "")).slice(0, 42); } catch (e) { return ""; } };
-const lk = (href, texto, ico, extra = "") => {
-  const s = PAG().subtitulos ? subDe(href) : "";
+const lk = (href, texto, ico, extra = "", sub = "") => {
+  const s = sub || (PAG().subtitulos ? subDe(href) : "");
   return `<a class="lk" href="${esc(href)}" target="_blank" rel="noopener"${extra}>${ico}<span class="tx"><b>${esc(texto)}</b>${s ? `<small>${esc(s)}</small>` : ""}</span><span class="ch">${CHEV}</span></a>`;
 };
 const filaRedes = redes => {
@@ -625,7 +636,7 @@ function animalSVG(p) {
   return "data:image/svg+xml," + encodeURIComponent(s + "</svg>");
 }
 const RUIDO = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#n)" opacity=".55"/></svg>');
-const clasesPagina = p => { p = conBase(p); return `pg c-${p.cabecera} b-${p.boton} f-${p.fondoTipo}${p.mayus ? " mayus" : ""}${p.animacion ? " anim" : ""}${p.logoSinFondo ? " sinfondo" : ""}`; };
+const clasesPagina = p => { p = conBase(p); return `pg c-${p.cabecera} d-${p.disposicion} r-${p.redesEstilo} b-${p.boton} f-${p.fondoTipo}${p.mayus ? " mayus" : ""}${p.animacion ? " anim" : ""}${p.logoSinFondo ? " sinfondo" : ""}`; };
 
 function cssPagina(p, S = ".pg") {
   p = conBase(p);
@@ -716,12 +727,87 @@ ${S}.f-animal{padding:0 14px}${S}.f-animal .wrap{background:var(--pc);border-rad
 ${S}.f-animal .avatar{margin-top:-70px;box-shadow:0 0 0 7px var(--pc),0 14px 34px rgba(0,0,0,.2)}${S}.f-animal .cover{margin-top:22px}
 ${S}.anim .wrap>*{animation:pgSube .7s cubic-bezier(.2,.75,.2,1) backwards}
 ${Array.from({ length: 14 }, (_, i) => `${S}.anim .wrap>*:nth-child(${i + 1}){animation-delay:${(i * .06).toFixed(2)}s}`).join("")}
+${cssPerfil(p, S, ff, primTxt)}
 @keyframes pgSube{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes pgLuz{0%,100%{left:30%;right:30%}50%{left:10%;right:10%}}@keyframes pgLuz2{0%,100%{left:36%;right:36%}50%{left:18%;right:18%}}
 @keyframes pgTitila{0%,100%{opacity:.15;transform:scale(.8)}50%{opacity:.9;transform:scale(1)}}
 @keyframes pgMalla{0%{background-position:0% 0%}100%{background-position:100% 100%}}
 @media (prefers-reduced-motion:reduce){${S} *,${S}{animation:none!important;transition:none!important}}`;
   return css;
+}
+
+function cssPerfil(p, S, ff, primTxt) {
+  const tf = ff(p.fuenteTitulo === "script" ? "playfair" : p.fuenteTitulo);
+  return `${S}{--a2:${p.acento2}}
+${S} .p-cab{position:relative;margin-bottom:12px}
+${S}.c-heroe .p-cab,${S}.c-avatar .p-cab,${S}.c-banner .p-cab{text-align:center}
+${S} .p-heroe{height:300px;margin:-22px -18px 0;background:linear-gradient(135deg,var(--a2),var(--a)) center/cover;position:relative}
+${S} .p-heroe::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,${p.fondo}00 40%,${p.fondo}cc 78%,${p.fondo} 99%)}
+${S} .p-av{display:block;width:116px;height:116px;border-radius:50%;object-fit:cover;margin:-80px auto 10px;position:relative;z-index:1;border:4px solid ${p.fondo};box-shadow:0 14px 30px rgba(0,0,0,.18);background:var(--pc)}
+${S} .p-av.vacio{display:flex;align-items:center;justify-content:center;background:var(--a);color:${primTxt};font:600 38px/1 ${tf}}
+${S} .p-nom h1{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:6px 0 4px;font-family:${tf};font-size:40px;font-weight:600;line-height:1.05;letter-spacing:-.015em;color:var(--t)}
+${S}.c-heroe .p-nom h1,${S}.c-avatar .p-nom h1,${S}.c-banner .p-nom h1{justify-content:center;font-size:35px}
+${S} .verif{width:25px;height:25px;flex:none}
+${S} .p-cat{font-size:15px;opacity:.72;margin-bottom:10px}
+${S}.c-heroe .p-cat{text-transform:uppercase;letter-spacing:.16em;font-size:12px;font-weight:700;color:var(--a2);opacity:1}
+${S} .p-nom .desc{font-size:15px;line-height:1.5;color:var(--x);max-width:36ch;margin:0 0 6px}
+${S}.c-heroe .p-nom .desc,${S}.c-avatar .p-nom .desc,${S}.c-banner .p-nom .desc{margin-left:auto;margin-right:auto}
+${S} .p-cab.con-riel .p-nom{padding-right:58px}
+${S} .p-burbuja{position:relative;height:262px;margin:0 58px 4px 0}
+${S} .p-burbuja .orb{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+${S} .p-blob{position:absolute;left:50%;top:10px;transform:translateX(-46%);width:min(220px,64vw);height:232px;border-radius:58% 42% 55% 45%/48% 58% 42% 52%;overflow:hidden;background:linear-gradient(140deg,var(--a2),var(--a));box-shadow:0 0 0 9px rgba(255,255,255,.5),0 0 0 10px ${p.acento}2e,-14px 10px 0 4px ${p.acento}22,0 26px 50px rgba(0,0,0,.2)}
+${S} .p-blob img{width:100%;height:100%;object-fit:cover;display:block}
+${S} .p-blob span{display:flex;height:100%;align-items:center;justify-content:center;color:#fff;font:600 64px/1 ${tf}}
+${S} .p-chip{position:absolute;left:0;top:150px;z-index:2;display:flex;align-items:center;gap:8px;max-width:132px;padding:9px 12px;border-radius:16px;background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--t);font-size:13px;font-weight:600;line-height:1.2;box-shadow:0 10px 24px rgba(0,0,0,.09)}
+${S} .p-chip svg{width:16px;height:16px;flex:none}
+${S} .p-chip.suelto{position:static;display:inline-flex;max-width:none;margin:4px 0 2px;border-radius:999px;padding:6px 12px}
+${S} .p-riel{position:absolute;right:0;top:6px;z-index:3;display:flex;flex-direction:column;gap:7px;padding:9px 7px;border-radius:999px;background:var(--a);box-shadow:0 0 0 2px ${p.acento2}66,0 20px 40px rgba(0,0,0,.25)}
+${S} .p-riel a{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:${primTxt};transition:transform .2s}
+${S} .p-riel a:first-child{background:var(--a2);color:#fff}${S} .p-riel a:hover{transform:scale(1.08)}
+${S} .p-riel svg{width:20px;height:20px}
+${S} .p-redes{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin:16px 0 6px}
+${S} .p-redes a{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--t);background:${p.btn}b3;border:1px solid rgba(0,0,0,.07);box-shadow:0 4px 12px rgba(0,0,0,.05);transition:transform .2s}
+${S} .p-redes a:hover{transform:translateY(-2px)}${S} .p-redes svg{width:21px;height:21px}
+${S} .p-cta{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 16px}
+${S} .p-btn{flex:1 1 0;min-width:0;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:10px;padding:15px 18px;border-radius:999px;background:var(--b);color:var(--bt);text-decoration:none;font-weight:600;font-size:15px;border:1px solid rgba(0,0,0,.06);box-shadow:0 6px 18px rgba(0,0,0,.07);transition:transform .2s}
+${S} .p-btn.uno{flex-grow:1.5;background:var(--a);color:${primTxt};border-color:transparent;box-shadow:0 12px 26px ${p.acento}55}
+${S} .p-btn:hover{transform:translateY(-2px)}${S} .p-btn svg{width:19px;height:19px;flex:none}${S} .p-btn img{width:22px;height:22px;border-radius:50%;object-fit:cover}
+${S} .p-btn span{overflow:hidden;text-overflow:ellipsis}${S} .p-btn.uno span{flex:1}
+${S} .p-duo{display:grid;grid-template-columns:1.05fr 1fr;gap:10px;margin:12px 0}
+${S} .p-col{display:flex;flex-direction:column;gap:10px;min-width:0}
+${S} .p-col .p-card{margin:0;flex:1;padding:10px;gap:9px}${S} .p-col .p-card .ic{width:38px;height:38px;border-radius:12px}${S} .p-col .p-card b{font-size:13.5px;line-height:1.2}${S} .p-col .p-card .ch{display:none}
+${S} .p-dest{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:240px;margin:12px 0;padding:16px;border-radius:22px;overflow:hidden;color:#fff;text-decoration:none;background:var(--a);box-shadow:0 18px 40px rgba(0,0,0,.2);transition:transform .25s}
+${S} .p-dest:hover{transform:translateY(-3px)}${S} .p-duo .p-dest{margin:0;min-height:100%}
+${S} .p-dest .im{position:absolute;inset:0;background:linear-gradient(140deg,var(--a),var(--a2)) center/cover;transition:transform .6s}${S} .p-dest:hover .im{transform:scale(1.05)}
+${S} .p-dest::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.72))}
+${S} .p-dest .tx,${S} .p-dest .go,${S} .p-dest .p-chip2{position:relative;z-index:1}
+${S} .p-chip2{position:absolute!important;top:12px;left:12px;display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.93);color:var(--t);font-size:12.5px;font-weight:600}${S} .p-chip2 svg{width:14px;height:14px}
+${S} .p-dest b{display:block;margin-right:52px;font-family:${tf};font-size:27px;font-weight:600;line-height:1.05}
+${S} .p-dest small{display:block;margin:6px 52px 0 0;font-size:12.5px;opacity:.88;line-height:1.35}
+${S} .p-dest .go{position:absolute!important;right:12px;bottom:14px;width:46px;height:46px;border-radius:50%;background:var(--a2);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(0,0,0,.28)}${S} .p-dest .go svg{width:20px;height:20px}
+${S} .p-card{display:flex;align-items:center;gap:12px;margin:10px 0;padding:12px 14px;border-radius:18px;background:var(--b);color:var(--bt);text-decoration:none;border:1px solid rgba(0,0,0,.05);box-shadow:0 1px 2px rgba(0,0,0,.04),0 10px 24px rgba(0,0,0,.06);transition:transform .2s,box-shadow .2s}
+${S} .p-card:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(0,0,0,.05),0 16px 30px rgba(0,0,0,.1)}
+${S} .p-card .ic{width:44px;height:44px;flex:none;border-radius:14px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:${p.acento2}1c;color:var(--a2)}
+${S} .p-card.alt .ic{background:var(--a);color:${primTxt}}${S} .p-card .ic svg{width:21px;height:21px}${S} .p-card .ic img{width:100%;height:100%;object-fit:cover}
+${S} .p-card .tx{flex:1;min-width:0}${S} .p-card b{display:block;font-size:15px;font-weight:600}
+${S} .p-card small{display:block;font-size:12px;opacity:.68;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+${S} .p-card .ch{display:flex;opacity:.55}${S} .p-card .ch svg{width:16px;height:16px}
+${S} .p-fila{display:flex;gap:10px;overflow-x:auto;margin:14px -18px;padding:4px 18px 12px;scroll-snap-type:x mandatory;scrollbar-width:none}${S} .p-fila::-webkit-scrollbar{display:none}
+${S} .p-foto,${S} .p-prod{position:relative;flex:0 0 136px;scroll-snap-align:start;border-radius:16px;overflow:hidden;background:var(--b);color:var(--bt);text-decoration:none;border:1px solid rgba(0,0,0,.05);box-shadow:0 8px 20px rgba(0,0,0,.07);transition:transform .2s}
+${S} .p-foto:hover,${S} .p-prod:hover{transform:translateY(-2px)}
+${S} .p-foto .im,${S} .p-prod .im{height:100px;background:linear-gradient(140deg,var(--a2),var(--a)) center/cover}${S} .p-prod .im{height:112px;background-color:#fff}
+${S} .p-foto .tx,${S} .p-prod .tx{padding:9px 28px 11px 11px}${S} .p-foto b,${S} .p-prod b{display:block;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+${S} .p-foto small,${S} .p-prod small{display:block;font-size:11.5px;opacity:.72;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+${S} .p-foto>svg{position:absolute;right:9px;bottom:16px;width:14px;height:14px;opacity:.55}
+${S} .p-prod .bolsa{position:absolute;right:8px;bottom:9px;width:30px;height:30px;border-radius:50%;background:var(--a);display:flex;align-items:center;justify-content:center}${S} .p-prod .bolsa svg{width:15px;height:15px}
+${S} .p-sec{margin:22px 0 0}${S} .p-sec h2{margin:0;font-family:${tf};font-size:23px;font-weight:600;color:var(--t)}
+${S} .p-bol{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:16px 0;padding:14px;border-radius:20px;background:var(--b);color:var(--bt);border:1px solid rgba(0,0,0,.05);box-shadow:0 10px 24px rgba(0,0,0,.06)}
+${S} .p-bol .ic{width:44px;height:44px;flex:none;border-radius:14px;display:flex;align-items:center;justify-content:center;background:${p.acento2}1c;color:var(--a2)}${S} .p-bol .ic svg{width:21px;height:21px}
+${S} .p-bol .tx{flex:1 1 120px;min-width:0}${S} .p-bol b{display:block;font-size:15px}${S} .p-bol small{display:block;font-size:12px;opacity:.7;margin-top:2px}
+${S} .p-btn2{display:inline-flex;align-items:center;gap:6px;margin-left:auto;padding:11px 16px;border-radius:999px;background:var(--a2);color:#fff;text-decoration:none;font-weight:600;font-size:14px;box-shadow:0 8px 18px ${p.acento2}55}${S} .p-btn2 svg{width:16px;height:16px}
+${S}.c-heroe .p-btn2{background:var(--a);color:${primTxt};box-shadow:none}
+${S} .p-gal{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}${S} .p-gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;display:block}
+${S} .p-pie{text-align:center;margin-top:26px;font-size:12px;opacity:.75}${S} .p-pie span{display:block;font-family:${tf};font-size:18px;color:var(--t);margin-bottom:3px}`;
 }
 
 /* contexto de archivos: inline (data:) o archivos separados */
@@ -763,6 +849,51 @@ function embedVideo(u) {
   if ((m = u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/))) return "https://www.youtube.com/embed/" + m[1];
   if ((m = u.match(/vimeo\.com\/(?:video\/)?(\d+)/))) return "https://player.vimeo.com/video/" + m[1];
   return "";
+}
+
+/* ===================== pagina de perfil (plantillas Creador y Editorial) ===================== */
+const VERIF = '<svg class="verif" viewBox="0 0 24 24" aria-label="Verificado"><circle cx="12" cy="12" r="11" fill="var(--a2)"/><path d="M7 12.4l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const iniciales = t => String(t || "").trim().split(/\s+/).slice(0, 2).map(w => w[0] || "").join("").toUpperCase();
+function orbitas(p) {
+  const a2 = esc(p.acento2), a = esc(p.acento);
+  return `<svg class="orb" viewBox="0 0 320 260" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><g fill="none" stroke="${a2}" stroke-width="1.3" opacity=".75"><path d="M18 175C40 70 160 -10 262 40"/><path d="M30 222C120 262 268 214 300 120"/></g><circle cx="262" cy="40" r="9" fill="${a2}"/><circle cx="62" cy="58" r="8" fill="${a}"/><circle cx="292" cy="146" r="13" fill="${a2}" opacity=".9"/><circle cx="296" cy="226" r="10" fill="${a}"/><circle cx="18" cy="175" r="4" fill="${a}"/></svg>`;
+}
+function paginaPerfil(c, ctx, q) {
+  const p = PAG(), img = p.portada ? ctx.asset(p.portada, "portada") : "", ban = p.banner ? ctx.asset(p.banner, "banner") : "";
+  const E = (c.enlaces || []).filter(e => e.url).map((e, i) => Object.assign({}, e, { i, href: normUrl(e.url), foto: e.img ? ctx.asset(e.img, "foto-" + (i + 1)) : "", ico: e.logo ? ctx.asset(e.logo, "enlace-" + (i + 1)) : "" }));
+  const de = t => E.filter(e => (e.estilo || "lista") === t);
+  const redes = (c.redes || []).filter(x => x.url && RED[x.red]);
+  const a = (e, cls, dentro) => `<a class="${cls}" href="${esc(e.href)}" target="_blank" rel="noopener">${dentro}</a>`;
+  const fondoDe = f => f ? ` style="background-image:url('${esc(f)}')"` : "";
+  const red = x => `<a href="${esc(urlRed(x.red, x.url))}" target="_blank" rel="noopener" aria-label="${esc(RED[x.red].n)}" title="${esc(RED[x.red].n)}">${svgIco(RED[x.red].i, "currentColor", 1.8)}</a>`;
+  let h = "";
+  if (p.cabecera === "heroe") { h += `<div class="p-heroe"${fondoDe(ban || img)}></div>`; if (img) h += `<img class="p-av" src="${esc(img)}" alt="">`; else h += `<div class="p-av vacio">${esc(iniciales(c.titulo))}</div>`; }
+  else if (p.cabecera === "burbuja") h += `<div class="p-burbuja">${orbitas(p)}<div class="p-blob">${img ? `<img src="${esc(img)}" alt="">` : `<span>${esc(iniciales(c.titulo))}</span>`}</div>${c.etiqueta ? `<span class="p-chip">${esc(c.etiqueta)}${svgIco("chispa", "currentColor", 1.6)}</span>` : ""}</div>`;
+  else if (p.cabecera === "banner") { h += `<div class="banner"${fondoDe(ban)}></div>`; if (img) h += `<img class="avatar sobre" src="${esc(img)}" alt="">`; }
+  else if (p.cabecera === "avatar" && img) h += `<img class="avatar" src="${esc(img)}" alt="">`;
+  else if (p.cabecera === "tarjeta" && img) h += `<div class="cover"><img src="${esc(img)}" alt=""></div>`;
+  if (c.etiqueta && p.cabecera !== "burbuja") h += `<span class="p-chip suelto">${svgIco("chispa", "currentColor", 1.6)}${esc(c.etiqueta)}</span>`;
+  h += `<div class="p-nom">${c.titulo ? `<h1>${esc(c.titulo)}${c.verificado ? VERIF : ""}</h1>` : ""}${c.categorias ? `<div class="p-cat">${esc(c.categorias)}</div>` : ""}${c.descripcion ? `<p class="desc">${esc(c.descripcion)}</p>` : ""}</div>`;
+  if (p.redesEstilo === "iconos" && redes.length) h += `<nav class="p-redes">${redes.map(red).join("")}</nav>`;
+  const riel = p.redesEstilo === "riel" && redes.length ? `<nav class="p-riel">${redes.map(red).join("")}</nav>` : "";
+  let o = `<header class="p-cab${riel ? " con-riel" : ""}">${riel}${h}</header>`;
+  const pr = de("principal");
+  if (pr.length) o += `<div class="p-cta">${pr.map((e, k) => a(e, "p-btn" + (k ? "" : " uno"), `${e.ico ? `<img src="${esc(e.ico)}" alt="">` : svgIco(k ? "persona" : (/^mailto:/i.test(e.href) ? "mail" : "envio"), "currentColor", 1.8)}<span>${esc(e.nombre || subDe(e.href))}</span>${k ? "" : svgIco("flecha", "currentColor", 2)}`)).join("")}</div>`;
+  const fo = de("foto");
+  if (fo.length) o += `<div class="p-fila p-fotos">${fo.map(e => a(e, "p-foto", `<div class="im"${fondoDe(e.foto)}></div><div class="tx"><b>${esc(e.nombre || subDe(e.href))}</b>${e.sub ? `<small>${esc(e.sub)}</small>` : ""}</div>${CHEV}`)).join("")}</div>`;
+  const dest = e => a(e, "p-dest", `<div class="im"${fondoDe(e.foto)}></div><span class="p-chip2">${svgIco("chispa", "var(--a2)", 1.6)}${esc(e.etiqueta || "Destacado")}</span><div class="tx"><b>${esc(e.nombre || subDe(e.href))}</b>${e.sub ? `<small>${esc(e.sub)}</small>` : ""}</div><span class="go">${svgIco("flecha", "#fff", 2.2)}</span>`);
+  const card = (e, k) => a(e, "p-card" + (k % 3 === 1 ? " alt" : ""), `<span class="ic">${e.ico ? `<img src="${esc(e.ico)}" alt="">` : svgIco("link", "currentColor", 1.8)}</span><span class="tx"><b>${esc(e.nombre || subDe(e.href))}</b><small>${esc(e.sub || subDe(e.href))}</small></span><span class="ch">${CHEV}</span>`);
+  const ds = de("destacado"), li = de("lista");
+  if (ds.length && li.length) o += `<div class="p-duo">${dest(ds[0])}<div class="p-col">${li.slice(0, 3).map(card).join("")}</div></div>` + li.slice(3).map((e, k) => card(e, k + 3)).join("") + ds.slice(1).map(dest).join("");
+  else o += ds.map(dest).join("") + li.map(card).join("");
+  const pd = de("producto");
+  if (pd.length) o += `<div class="p-sec"><h2>${esc(c.tiendaTitulo || "Mis favoritos")}</h2></div><div class="p-fila p-prods">${pd.map(e => a(e, "p-prod", `<div class="im"${fondoDe(e.foto)}></div><div class="tx"><b>${esc(e.nombre || subDe(e.href))}</b>${e.precio ? `<small>${esc(e.precio)}</small>` : ""}</div><span class="bolsa">${svgIco("bolsa", "#fff", 1.8)}</span>`)).join("")}</div>`;
+  if (p.redesEstilo === "lista") o += listaRedes(c.redes);
+  if (c.boletinTitulo && c.boletinUrl) o += `<div class="p-bol"><span class="ic">${svgIco("mail", "currentColor", 1.8)}</span><div class="tx"><b>${esc(c.boletinTitulo)}</b>${c.boletinTexto ? `<small>${esc(c.boletinTexto)}</small>` : ""}</div><a class="p-btn2" href="${esc(normUrl(c.boletinUrl))}" target="_blank" rel="noopener">${esc(c.boletinBoton || "Suscribirme")}${svgIco("flecha", "currentColor", 2)}</a></div>`;
+  const ga = (c.galeria || []).filter(Boolean);
+  if (ga.length) o += `<div class="p-gal">${ga.slice(0, 8).map((g, i) => `<img src="${esc(ctx.asset(g, "galeria-" + (i + 1)))}" alt="" loading="lazy">`).join("")}</div>`;
+  if (c.titulo) o += `<footer class="p-pie"><span>${esc(c.titulo)}</span><small>© ${new Date().getFullYear()}</small></footer>`;
+  return o;
 }
 
 /* ===================== tipos de QR ===================== */
@@ -854,9 +985,17 @@ const TIPOS = {
       (c.ios ? lk(normUrl(c.ios), "Descargar en App Store", icoCirculo("app", "#111111")) : "") + (c.android ? lk(normUrl(c.android), "Descargar en Google Play", icoCirculo("play", "#16a34a")) : "") + (c.web ? lk(normUrl(c.web), "Abrir en la web", icoCirculo("globo", "#374151")) : "") }),
   varios: T({ n: "Varios Enlaces", d: "Promociona tu negocio, servicio o perfil", i: "lista", c: "#7c3aed", modo: "pagina",
     def: { titulo: "", descripcion: "", enlaces: [{ logo: "", nombre: "", url: "" }], redes: [] },
-    form: [{ k: "titulo", t: "text", l: "Título", req: 1 }, { k: "enlaces", t: "enlaces", l: "Tu lista de enlaces" }, { k: "redes", t: "redes", l: "Añadir redes sociales", plegable: 1 }, { k: "descripcion", t: "textarea", l: "Añadir descripción", plegable: 1 }],
+    form: [{ k: "titulo", t: "text", l: "Título", req: 1 }, { k: "enlaces", t: "enlaces", l: "Tu lista de enlaces" }, { k: "redes", t: "redes", l: "Añadir redes sociales", plegable: 1 }, { k: "descripcion", t: "textarea", l: "Añadir descripción", plegable: 1 },
+      { k: "_perfil", t: "grupo", l: "Perfil: etiqueta, categorías, boletín y galería", plegable: 1, ayuda: "Se ven con las plantillas Creador y Editorial (o con “Perfil con tarjetas” en Diseño de la página).", f: [
+        { k: "_", t: "dos", f: [{ k: "etiqueta", t: "text", l: "Etiqueta", ph: "p. ej. Creadora digital" }, { k: "categorias", t: "text", l: "Categorías", ph: "Moda · Viajes · Estilo" }] },
+        { k: "verificado", t: "check", l: "Mostrar insignia de verificado junto al nombre" },
+        { k: "tiendaTitulo", t: "text", l: "Título de la sección de productos", ph: "Mis favoritos" },
+        { k: "_", t: "dos", f: [{ k: "boletinTitulo", t: "text", l: "Boletín: título", ph: "Únete a mi boletín" }, { k: "boletinBoton", t: "text", l: "Texto del botón", ph: "Suscribirme" }] },
+        { k: "boletinTexto", t: "text", l: "Boletín: texto", ph: "Consejos exclusivos y novedades" },
+        { k: "boletinUrl", t: "url", l: "Boletín: enlace del botón", ph: "https://… o mailto:tu@correo.com" },
+        { k: "galeria", t: "imagenes", l: "Galería de fotos (abajo, hasta 8)" }] }],
     valida: c => c.enlaces.some(e => e.url) || c.redes.some(r => r.url) ? "" : "Agrega al menos un enlace con URL.",
-    pagina: (c, ctx, q) => cabecera(q, ctx, c.titulo, c.descripcion, c.redes) + c.enlaces.filter(e => e.url).map((e, i) => lk(normUrl(e.url), e.nombre || e.url, e.logo ? `<span class="ic"><img src="${esc(ctx.asset(e.logo, "enlace-" + (i + 1)))}" alt=""></span>` : icoCirculo("link", "#6b7280"))).join("") + listaRedes(c.redes) }),
+    pagina: (c, ctx, q) => PAG().disposicion === "perfil" ? paginaPerfil(c, ctx, q) : cabecera(q, ctx, c.titulo, c.descripcion, c.redes) + c.enlaces.filter(e => e.url).map((e, i) => lk(normUrl(e.url), e.nombre || e.url, e.logo ? `<span class="ic"><img src="${esc(ctx.asset(e.logo, "enlace-" + (i + 1)))}" alt=""></span>` : icoCirculo("link", "#6b7280"), "", e.sub || "")).join("") + listaRedes(c.redes) }),
   sms: T({ n: "SMS", d: "Envía un SMS al instante", i: "sms", c: "#059669", modo: "directo",
     def: { numero: "", mensaje: "" }, form: [{ k: "numero", t: "tel", l: "Número", req: 1 }, { k: "mensaje", t: "textarea", l: "Mensaje" }],
     datos: c => `SMSTO:${c.numero.replace(/[^\d+]/g, "")}:${c.mensaje || ""}` }),
@@ -1279,13 +1418,15 @@ function campo(f, obj, q, rehacer) {
   const w = el("div");
   const req = typeof f.req === "function" ? f.req(obj) : f.req;
   if (f.plegable) {
-    const ab = V.abiertos[f.k] ?? !!(Array.isArray(obj[f.k]) ? obj[f.k].length : obj[f.k]);
+    const lleno = f.t === "grupo" ? f.f.flatMap(x => x.t === "dos" ? x.f : [x]).some(x => Array.isArray(obj[x.k]) ? obj[x.k].length : obj[x.k]) : (Array.isArray(obj[f.k]) ? obj[f.k].length : obj[f.k]);
+    const ab = V.abiertos[f.k] ?? !!lleno;
     const b = el("button", "plegar", `<span style="font-size:20px">${ab ? "−" : "+"}</span>${esc(f.l)}${ab ? '<span class="muted" style="margin-left:auto;font-weight:400">Ocultar</span>' : ""}`);
     b.type = "button"; b.onclick = () => { V.abiertos[f.k] = !ab; rehacer(); }; w.append(b);
     if (!ab) return w;
   } else if (f.t !== "check") w.append(el("label", "l", `${esc(f.l)}${req ? ' <span class="req">*</span>' : ""}`));
   const cambio = (v, rh) => { obj[f.k] = v; guardar(); actualizarVista(); if (rh) rehacer(); };
   switch (f.t) {
+    case "grupo": { f.f.forEach(x => { const c = campo(x, obj, q, rehacer); if (c) w.append(c); }); break; }
     case "textarea": { const i = el("textarea"); i.value = obj[f.k] || ""; i.placeholder = f.ph || ""; i.oninput = () => cambio(i.value); w.append(i); break; }
     case "select": { const s = el("select"); s.innerHTML = f.ops.map(([v, l]) => `<option value="${esc(v)}"${obj[f.k] === v ? " selected" : ""}>${esc(l)}</option>`).join(""); s.onchange = () => cambio(s.value, true); w.append(s); break; }
     case "check": { const l = el("label", "toggle", `<input type="checkbox"${obj[f.k] ? " checked" : ""}> ${esc(f.l)}`); l.querySelector("input").onchange = e => cambio(e.target.checked, true); w.append(l); break; }
@@ -1296,6 +1437,7 @@ function campo(f, obj, q, rehacer) {
       break;
     }
     case "imagenes": {
+      if (!Array.isArray(obj[f.k])) obj[f.k] = [];
       (obj[f.k] || []).forEach((im, i) => w.append(archivoFila(im, "Imagen " + (i + 1), () => { obj[f.k].splice(i, 1); cambio(obj[f.k], true); })));
       w.append(inputArchivo("image/png,image/jpeg,image/webp", async fs => { for (const x of fs) { try { obj[f.k].push(await procesarImagen(x, 1600, true)); } catch (e) { toast(e.message); } } cambio(obj[f.k], true); }, true));
       break;
@@ -1315,7 +1457,22 @@ function campo(f, obj, q, rehacer) {
         const d = el("div", "dos", `<div><label class="l">Nombre</label><input placeholder="p. ej. Mis redes sociales"></div><div><label class="l">URL</label><input placeholder="p. ej. https://domain.com"></div>`);
         const [a, b] = d.querySelectorAll("input"); a.value = e.nombre; b.value = e.url;
         a.oninput = () => { e.nombre = a.value; cambio(obj[f.k]); }; b.oninput = () => { e.url = b.value; cambio(obj[f.k]); };
-        c.append(d); w.append(c);
+        c.append(d);
+        const sb = el("div", "", `<label class="l">Subtítulo <span class="muted">(opcional)</span></label><input placeholder="p. ej. Compra mi estilo">`), si = sb.querySelector("input");
+        si.value = e.sub || ""; si.oninput = () => { e.sub = si.value; cambio(obj[f.k]); }; c.append(sb);
+        if (q && conBase(q.pagina).disposicion === "perfil") {
+          const est = e.estilo || "lista";
+          const ds = el("div", "", `<label class="l">Cómo se muestra</label><select>${ESTILOS_ENLACE.map(([v, l]) => `<option value="${v}"${v === est ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>`);
+          ds.querySelector("select").onchange = ev => { e.estilo = ev.target.value; cambio(obj[f.k], true); }; c.append(ds);
+          if (["destacado", "foto", "producto"].includes(est)) {
+            c.append(el("label", "l", est === "producto" ? "Foto del producto" : "Foto de la tarjeta"));
+            if (e.img) c.append(archivoFila(e.img, "Foto", () => { e.img = ""; cambio(obj[f.k], true); }));
+            else c.append(inputArchivo("image/png,image/jpeg,image/webp", async fs => { try { e.img = await procesarImagen(fs[0], 1000, true); cambio(obj[f.k], true); } catch (er) { toast(er.message); } }));
+          }
+          if (est === "producto") { const pr = el("div", "", `<label class="l">Precio</label><input placeholder="$499.00">`), pi = pr.querySelector("input"); pi.value = e.precio || ""; pi.oninput = () => { e.precio = pi.value; cambio(obj[f.k]); }; c.append(pr); }
+          if (est === "destacado") { const et = el("div", "", `<label class="l">Etiqueta de la tarjeta</label><input placeholder="Destacado">`), ti = et.querySelector("input"); ti.value = e.etiqueta || ""; ti.oninput = () => { e.etiqueta = ti.value; cambio(obj[f.k]); }; c.append(et); }
+        }
+        w.append(c);
       });
       const add = el("button", "btn", "+ Añadir otro enlace"); add.type = "button"; add.onclick = () => { obj[f.k].push({ logo: "", nombre: "", url: "" }); cambio(obj[f.k], true); }; w.append(add);
       break;
@@ -1427,6 +1584,9 @@ function disenoPagina(izq, q, rehacer) {
   const col = (k, l) => { const w = el("div"); w.append(el("label", "l", l), selectorColor(p[k], v => { p[k] = v; cam(); }, true)); return w; };
   const sw = (k, l) => { const t = el("label", "toggle", `<input type="checkbox"${p[k] ? " checked" : ""}> ${esc(l)}`); t.querySelector("input").onchange = e => { p[k] = e.target.checked; cam(true); }; return t; };
 
+  sec("Estructura");
+  c.append(sel("disposicion", "Tipo de página", DISPOSICIONES));
+  if (p.disposicion === "perfil") c.append(el("div", "ayuda", "En cada enlace elige “Cómo se muestra”: botón principal, destacado con foto, carrusel de fotos o producto."));
   sec("Encabezado");
   c.append(campo({ k: "portada", t: "imagen", l: "Logo o foto", max: 900 }, p, q, async () => {
     if (p.portada) { p.portadaOriginal = p.portada; const t = await quitarFondo(p.portada); if (t) { p.portada = t; p.logoSinFondo = true; toast("Quitamos el fondo blanco del logo"); } } else { p.portadaOriginal = ""; p.logoSinFondo = false; }
@@ -1442,7 +1602,7 @@ function disenoPagina(izq, q, rehacer) {
     c.append(t);
   }
   const d1 = el("div", "dos"); d1.append(sel("cabecera", "Cómo se muestra", CABECERAS), sel("avatarAjuste", "Ajuste de la imagen", [["contener", "Logo completo"], ["cubrir", "Foto (llenar el círculo)"]])); c.append(d1);
-  if (p.cabecera === "banner") c.append(campo({ k: "banner", t: "imagen", l: "Imagen de portada (arriba)", max: 1400, foto: true }, p, q, () => cam(true)));
+  if (p.cabecera === "banner" || p.cabecera === "heroe") c.append(campo({ k: "banner", t: "imagen", l: p.cabecera === "heroe" ? "Foto grande de arriba (si no pones una, se usa la del círculo)" : "Imagen de portada (arriba)", max: 1400, foto: true }, p, q, () => cam(true)));
   if (!p.logoSinFondo || p.fondoTipo === "animal") { const d0 = el("div", "dos"); d0.append(col("portadaColor", p.logoSinFondo ? "Color de la tarjeta" : "Fondo del logo / tarjeta")); c.append(d0); }
   c.append(el("label", "l", "Datos destacados (opcional)"));
   if (!Array.isArray(p.datos) || p.datos.length !== 3) p.datos = [0, 1, 2].map(i => (p.datos && p.datos[i]) || { n: "", t: "" });
@@ -1452,7 +1612,7 @@ function disenoPagina(izq, q, rehacer) {
   const d2 = el("div", "dos"); d2.append(sel("boton", "Estilo", BOTONES), sel("forma", "Forma", [["pildora", "Píldora"], ["redondeado", "Redondeado"], ["recto", "Recto"]])); c.append(d2);
   const d3 = el("div", "dos"); d3.append(col("btn", "Color del botón"), col("btnTxt", "Texto del botón")); c.append(d3);
   c.append(sw("subtitulos", "Mostrar la dirección debajo de cada botón"), sw("mayus", "Texto en MAYÚSCULAS espaciadas"));
-  c.append(sel("redesEstilo", "Redes sociales", [["lista", "Como botones"], ["iconos", "Fila de iconos arriba"]]));
+  c.append(sel("redesEstilo", "Redes sociales", [["lista", "Como botones"], ["iconos", "Fila de iconos arriba"], ["riel", "Barra vertical al lado (perfil)"]]));
 
   sec("Fondo");
   c.append(sel("fondoTipo", "Tipo de fondo", FONDOS));
@@ -1465,7 +1625,7 @@ function disenoPagina(izq, q, rehacer) {
   sec("Textos");
   const d6 = el("div", "dos"); d6.append(sel("fuenteTitulo", "Letra del título", NOMBRES_FUENTE), sel("fuente", "Letra del texto", NOMBRES_FUENTE)); c.append(d6);
   const d7 = el("div", "dos"); d7.append(col("titulo", "Color del título"), col("texto", "Color del texto")); c.append(d7);
-  const d8 = el("div", "dos"); d8.append(col("acento", "Botón principal / acento")); c.append(d8);
+  const d8 = el("div", "dos"); d8.append(col("acento", "Botón principal / acento"), col("acento2", "Segundo acento (detalles)")); c.append(d8);
   c.append(sw("animacion", "Animaciones (aparición suave, brillos)"));
   izq.append(c);
 }
