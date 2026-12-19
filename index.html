@@ -769,10 +769,10 @@ ${S} .p-redes{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin
 ${S} .p-redes a{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--t);background:${p.btn}b3;border:1px solid rgba(0,0,0,.07);box-shadow:0 4px 12px rgba(0,0,0,.05);transition:transform .2s}
 ${S} .p-redes a:hover{transform:translateY(-2px)}${S} .p-redes svg{width:21px;height:21px}
 ${S} .p-cta{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 16px}
-${S} .p-btn{flex:1 1 0;min-width:0;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:10px;padding:15px 18px;border-radius:999px;background:var(--b);color:var(--bt);text-decoration:none;font-weight:600;font-size:15px;border:1px solid rgba(0,0,0,.06);box-shadow:0 6px 18px rgba(0,0,0,.07);transition:transform .2s}
-${S} .p-btn.uno{flex-grow:1.5;background:var(--a);color:${primTxt};border-color:transparent;box-shadow:0 12px 26px ${p.acento}55}
+${S} .p-btn{flex:1 1 auto;min-width:0;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:8px;padding:15px 14px;font-size:14.5px!important;border-radius:999px;background:var(--b);color:var(--bt);text-decoration:none;font-weight:600;font-size:15px;border:1px solid rgba(0,0,0,.06);box-shadow:0 6px 18px rgba(0,0,0,.07);transition:transform .2s}
+${S} .p-btn.uno{flex-grow:1.15;background:var(--a);color:${primTxt};border-color:transparent;box-shadow:0 12px 26px ${p.acento}55}
 ${S} .p-btn:hover{transform:translateY(-2px)}${S} .p-btn svg{width:19px;height:19px;flex:none}${S} .p-btn img{width:22px;height:22px;border-radius:50%;object-fit:cover}
-${S} .p-btn span{overflow:hidden;text-overflow:ellipsis}${S} .p-btn.uno span{flex:1}
+${S} .p-btn span{overflow:hidden;text-overflow:ellipsis}${S} .p-btn.uno:only-child span{flex:1}${S} .p-btn.uno:not(:only-child)>svg:last-child{display:none}${S} .p-btn.uno:not(:only-child){flex-grow:1}
 ${S} .p-duo{display:grid;grid-template-columns:1.05fr 1fr;gap:10px;margin:12px 0}
 ${S} .p-col{display:flex;flex-direction:column;gap:10px;min-width:0}
 ${S} .p-col .p-card{margin:0;flex:1;padding:10px;gap:9px}${S} .p-col .p-card .ic{width:38px;height:38px;border-radius:12px}${S} .p-col .p-card b{font-size:13.5px;line-height:1.2}${S} .p-col .p-card .ch{display:none}
@@ -853,6 +853,7 @@ function embedVideo(u) {
 
 /* ===================== pagina de perfil (plantillas Creador y Editorial) ===================== */
 const VERIF = '<svg class="verif" viewBox="0 0 24 24" aria-label="Verificado"><circle cx="12" cy="12" r="11" fill="var(--a2)"/><path d="M7 12.4l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const icoDeUrl = h => { const R = (id, ic) => (RED[id] ? RED[id].i : ic); return /instagram\.com/i.test(h) ? R("instagram", "camara") : /facebook\.com|fb\.com/i.test(h) ? R("facebook", "gente") : /wa\.me|whatsapp/i.test(h) ? R("whatsapp", "chat") : /tiktok\.com/i.test(h) ? R("tiktok", "play") : /youtu/i.test(h) ? R("youtube", "play") : /linkedin\.com/i.test(h) ? R("linkedin", "gente") : /^tel:/i.test(h) ? "tel" : /^mailto:/i.test(h) ? "mail" : /\.vcf(\?|$)/i.test(h) ? "persona" : "globo"; };
 const iniciales = t => String(t || "").trim().split(/\s+/).slice(0, 2).map(w => w[0] || "").join("").toUpperCase();
 function orbitas(p) {
   const a2 = esc(p.acento2), a = esc(p.acento);
@@ -878,11 +879,11 @@ function paginaPerfil(c, ctx, q) {
   const riel = p.redesEstilo === "riel" && redes.length ? `<nav class="p-riel">${redes.map(red).join("")}</nav>` : "";
   let o = `<header class="p-cab${riel ? " con-riel" : ""}">${riel}${h}</header>`;
   const pr = de("principal");
-  if (pr.length) o += `<div class="p-cta">${pr.map((e, k) => a(e, "p-btn" + (k ? "" : " uno"), `${e.ico ? `<img src="${esc(e.ico)}" alt="">` : svgIco(k ? "persona" : (/^mailto:/i.test(e.href) ? "mail" : "envio"), "currentColor", 1.8)}<span>${esc(e.nombre || subDe(e.href))}</span>${k ? "" : svgIco("flecha", "currentColor", 2)}`)).join("")}</div>`;
+  if (pr.length) o += `<div class="p-cta">${pr.map((e, k) => a(e, "p-btn" + (k ? "" : " uno"), `${e.ico ? `<img src="${esc(e.ico)}" alt="">` : svgIco(icoDeUrl(e.href) === "globo" ? (k ? "persona" : "envio") : icoDeUrl(e.href), "currentColor", 1.8)}<span>${esc(e.nombre || subDe(e.href))}</span>${k ? "" : svgIco("flecha", "currentColor", 2)}`)).join("")}</div>`;
   const fo = de("foto");
   if (fo.length) o += `<div class="p-fila p-fotos">${fo.map(e => a(e, "p-foto", `<div class="im"${fondoDe(e.foto)}></div><div class="tx"><b>${esc(e.nombre || subDe(e.href))}</b>${e.sub ? `<small>${esc(e.sub)}</small>` : ""}</div>${CHEV}`)).join("")}</div>`;
   const dest = e => a(e, "p-dest", `<div class="im"${fondoDe(e.foto)}></div><span class="p-chip2">${svgIco("chispa", "var(--a2)", 1.6)}${esc(e.etiqueta || "Destacado")}</span><div class="tx"><b>${esc(e.nombre || subDe(e.href))}</b>${e.sub ? `<small>${esc(e.sub)}</small>` : ""}</div><span class="go">${svgIco("flecha", "#fff", 2.2)}</span>`);
-  const card = (e, k) => a(e, "p-card" + (k % 3 === 1 ? " alt" : ""), `<span class="ic">${e.ico ? `<img src="${esc(e.ico)}" alt="">` : svgIco("link", "currentColor", 1.8)}</span><span class="tx"><b>${esc(e.nombre || subDe(e.href))}</b><small>${esc(e.sub || subDe(e.href))}</small></span><span class="ch">${CHEV}</span>`);
+  const card = (e, k) => a(e, "p-card" + (k % 3 === 1 ? " alt" : ""), `<span class="ic">${e.ico ? `<img src="${esc(e.ico)}" alt="">` : svgIco(icoDeUrl(e.href), "currentColor", 1.8)}</span><span class="tx"><b>${esc(e.nombre || subDe(e.href))}</b><small>${esc(e.sub || subDe(e.href))}</small></span><span class="ch">${CHEV}</span>`);
   const ds = de("destacado"), li = de("lista");
   if (ds.length && li.length) o += `<div class="p-duo">${dest(ds[0])}<div class="p-col">${li.slice(0, 3).map(card).join("")}</div></div>` + li.slice(3).map((e, k) => card(e, k + 3)).join("") + ds.slice(1).map(dest).join("");
   else o += ds.map(dest).join("") + li.map(card).join("");
