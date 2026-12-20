@@ -142,7 +142,7 @@ async function abrir() {
       if (existe) { out.innerHTML = `<div class="av mal">Esa dirección ya la usa otra página (un QR o una tarjeta). Elige otro nombre.</div>`; return; }
     }
     S = s; SLUG = slug; NUEVO = !j; D = Object.assign(VACIO(), j || {}); D.enlaces = Object.assign(VACIO().enlaces, D.enlaces || {}); if (!Array.isArray(D.canciones)) D.canciones = [];
-    PUBLICADO = j ? JSON.stringify(j) : "";
+    PUBLICADO = j ? JSON.stringify(D) : "";
     let aviso = NUEVO ? `<div class="av info">Perfil nuevo. Llena los datos y presiona <b>Publicar</b> para crear ${esc(u.replace("https://", ""))}</div>` : "";
     try { const b = JSON.parse(localStorage.getItem(claveBorrador()) || "null"); if (b && b.D && JSON.stringify(b.D) !== JSON.stringify(D)) { D = b.D; aviso = `<div class="av">Estás viendo cambios que guardaste aquí y no has publicado. <button class="btn ch" id="descartar">Descartar y ver lo publicado</button></div>`; } } catch (e) { }
     await cargaPlantilla();
