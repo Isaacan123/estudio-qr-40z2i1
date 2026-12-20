@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Perfil de artista · QR Studio</title>
+<style>
+:root{--bg:#f4f4f5;--card:#fff;--fg:#111;--mut:#6b7280;--line:#e5e7eb;--ok:#15803d;--mal:#b91c1c;--info:#1d4ed8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:96px}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:12px 16px;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top a{color:var(--mut);text-decoration:none;font-size:14px}.top b{font-size:16px}
+main{max-width:1080px;margin:0 auto;padding:16px}
+.caja{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.caja h2{margin:0 0 12px;font-size:16px}
+.caja h2 small{font-weight:400;color:var(--mut);font-size:13px;margin-left:6px}
+label.l{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
+label.l span{font-weight:400;color:var(--mut)}
+input[type=text],input[type=url],input[type=password],select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;min-width:0}
+input:focus,select:focus{outline:2px solid #111;outline-offset:1px}
+input[type=range]{width:100%}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dos>*{min-width:0}
+.fila{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;cursor:pointer;font-weight:600;font-size:14px;white-space:nowrap}
+.btn:hover{background:#f3f4f6}.btn.neg{background:#111;color:#fff;border-color:#111}.btn.neg:hover{background:#333}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.ch{padding:6px 10px;font-size:13px}
+.ayuda{font-size:12.5px;color:var(--mut);margin-top:4px}
+.av{padding:10px 12px;border-radius:10px;font-size:14px;margin-top:10px;background:#fef3c7;color:#78350f}
+.av.ok{background:#dcfce7;color:#14532d}.av.mal{background:#fee2e2;color:#7f1d1d}.av.info{background:#dbeafe;color:#1e3a8a}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;align-items:start}
+.previa{position:sticky;top:64px}
+.tel{width:390px;max-width:100%;height:min(760px,calc(100vh - 170px));border:8px solid #111;border-radius:34px;overflow:hidden;background:#050507;margin:0 auto}
+.tel iframe{width:100%;height:100%;border:0;display:block}
+.img{display:flex;align-items:center;gap:12px;margin-top:6px}
+.img .m{width:72px;height:72px;border-radius:12px;background:#e5e7eb center/cover;flex:none;border:1px solid var(--line)}
+.img .m.r{border-radius:50%}
+.can{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:#fafafa}
+.can .cab{display:flex;align-items:center;gap:10px;padding:8px}
+.can .cab .m{width:44px;height:44px;border-radius:8px;background:#e5e7eb center/cover;flex:none}
+.can .cab .t{flex:1;min-width:0;cursor:pointer}
+.can .cab .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.can .cab .t small{display:block;color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.can .cab .cod{font-weight:800;font-size:12px;color:#92400e;background:#fde68a;border-radius:6px;padding:3px 6px}
+.can .cu{padding:4px 12px 14px;border-top:1px solid var(--line);background:#fff;border-radius:0 0 12px 12px}
+.ico{border:0;background:none;cursor:pointer;width:32px;height:32px;border-radius:8px;font-size:16px}.ico:hover{background:#e5e7eb}
+.pub{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.pub .in{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.pub .est{flex:1;min-width:0;font-size:13.5px;color:var(--mut)}
+.pub .est b{color:var(--fg)}
+.solo-movil{display:none}
+[hidden]{display:none!important}
+@media(max-width:900px){.cols{grid-template-columns:1fr}.previa{display:none;position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.85);padding:14px;top:0}.previa.abierta{display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center}.tel{height:calc(100vh - 90px)}.solo-movil{display:inline-block}.dos{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="top"><a href="./">← QR Studio</a><b>Perfil de artista</b></div>
+<main>
+  <div class="caja" id="abrir">
+    <h2>¿Qué perfil quieres editar?</h2>
+    <div class="dos">
+      <div><label class="l" for="sitio">Marca / dominio</label><select id="sitio"></select></div>
+      <div><label class="l" for="slug">Nombre en la dirección</label><input id="slug" type="text" placeholder="rzruiz" autocapitalize="none" autocomplete="off" spellcheck="false"></div>
+    </div>
+    <div class="ayuda" id="dir"></div>
+    <div class="fila" style="margin-top:12px"><button class="btn neg" id="babrir">Abrir</button><span class="ayuda">Si el nombre no existe todavía, se crea un perfil nuevo.</span></div>
+    <div id="eabrir"></div>
+  </div>
+
+  <div id="editor" hidden>
+    <div class="cols">
+      <div id="form"></div>
+      <aside class="previa" id="previa">
+        <div class="tel"><iframe id="marco" title="Vista previa"></iframe></div>
+        <button class="btn solo-movil" id="cerrarp">Cerrar vista previa</button>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<div class="pub" id="pub" hidden><div class="in">
+  <div class="est" id="est"></div>
+  <button class="btn solo-movil" id="verp">Vista previa</button>
+  <button class="btn neg" id="bpub">Publicar</button>
+</div></div>
+
+<script>
+"use strict";
+/* ============ configuración ============ */
+const OWNER = "Isaacan123", RAMA = "main", CLAVE = "qr-studio-gh-token";
+const SITIOS = [
+  { id: "tonytech", n: "TonyTech", base: "https://tonytech.romelltextil.com", repo: "tonytech" },
+  { id: "romell", n: "Romell Textil", base: "https://qr.romelltextil.com", repo: "qr-studio" },
+  { id: "sustentabll", n: "SUSTENTABLL", base: "https://qr.sustentabll.com", repo: "qr-sustentabll" }
+];
+const RESERVADOS = ["q", "img", "css", "js", "media", "assets", "estudio", "index", "404", "cname", "artista"];
+const AQUI = new URL("artista/", location.href).href;          // plantilla y fondos compartidos
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const el = (t, cls, html) => { const e = document.createElement(t); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const VACIO = () => ({ app: "perfil-artista", v: 1, nombre: "", kicker: "", frase: "todas sus canciones", generos: [], verificado: false, desde: String(new Date().getFullYear()), portada: "", portadaX: 50, portadaY: 18, avatar: "", appleId: "", enlaces: { spotify: "", apple: "", instagram: "", youtube: "", tiktok: "", whatsapp: "" }, canciones: [] });
+
+let S = null, SLUG = "", D = null, PUBLICADO = "", PLANTILLA = "", NUEVO = false, abiertos = new Set();
+const base = () => S.base + "/" + SLUG + "/";
+const token = () => { try { return localStorage.getItem(CLAVE) || sessionStorage.getItem(CLAVE) || ""; } catch (e) { return ""; } };
+const claveBorrador = () => "artista:borrador:" + S.id + "/" + SLUG;
+
+/* ============ abrir ============ */
+$("sitio").innerHTML = SITIOS.map(s => `<option value="${s.id}">${esc(s.n)} · ${esc(s.base.replace("https://", ""))}</option>`).join("");
+const limpiaSlug = v => v.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
+function pintaDir() { const s = SITIOS.find(x => x.id === $("sitio").value); $("dir").textContent = "Dirección: " + s.base.replace("https://", "") + "/" + (limpiaSlug($("slug").value) || "…") + "/"; }
+$("sitio").onchange = pintaDir; $("slug").oninput = pintaDir;
+(function inicial() {
+  const p = new URLSearchParams(location.search).get("p") || "";
+  const m = p.match(/^(?:https?:\/\/)?([^/]+)\/([^/?#]+)/);
+  if (m) { const s = SITIOS.find(x => x.base.endsWith("//" + m[1])); if (s) { $("sitio").value = s.id; $("slug").value = m[2]; } }
+  else if (p) $("slug").value = p;
+  pintaDir();
+  if ($("slug").value) abrir();
+})();
+$("babrir").onclick = abrir;
+$("slug").onkeydown = e => { if (e.key === "Enter") abrir(); };
+
+async function abrir() {
+  const s = SITIOS.find(x => x.id === $("sitio").value), slug = limpiaSlug($("slug").value), out = $("eabrir");
+  if (!slug) { out.innerHTML = `<div class="av">Escribe el nombre de la dirección (por ejemplo: rzruiz).</div>`; return; }
+  if (RESERVADOS.includes(slug)) { out.innerHTML = `<div class="av mal">Ese nombre está reservado. Usa otro.</div>`; return; }
+  out.innerHTML = `<div class="av info">Abriendo…</div>`;
+  try {
+    if (!PLANTILLA) PLANTILLA = await (await fetch(AQUI + "plantilla.html?v=" + Date.now(), { cache: "no-store" })).text();
+    const u = s.base + "/" + slug + "/";
+    let j = null, existe = false;
+    try { const r = await fetch(u + "datos.json?v=" + Date.now(), { cache: "no-store" }); if (r.ok) j = await r.json(); } catch (e) { }
+    if (!j || j.app !== "perfil-artista") {
+      j = null;
+      try { const r = await fetch(u + "?v=" + Date.now(), { cache: "no-store" }); existe = r.ok; } catch (e) { }
+      if (existe) { out.innerHTML = `<div class="av mal">Esa dirección ya la usa otra página (un QR o una tarjeta). Elige otro nombre.</div>`; return; }
+    }
+    S = s; SLUG = slug; NUEVO = !j; D = Object.assign(VACIO(), j || {}); D.enlaces = Object.assign(VACIO().enlaces, D.enlaces || {}); if (!Array.isArray(D.canciones)) D.canciones = [];
+    PUBLICADO = j ? JSON.stringify(j) : "";
+    let aviso = NUEVO ? `<div class="av info">Perfil nuevo. Llena los datos y presiona <b>Publicar</b> para crear ${esc(u.replace("https://", ""))}</div>` : "";
+    try { const b = JSON.parse(localStorage.getItem(claveBorrador()) || "null"); if (b && b.D && JSON.stringify(b.D) !== JSON.stringify(D)) { D = b.D; aviso = `<div class="av">Estás viendo cambios que guardaste aquí y no has publicado. <button class="btn ch" id="descartar">Descartar y ver lo publicado</button></div>`; } } catch (e) { }
+    out.innerHTML = aviso;
+    const d = $("descartar"); if (d) d.onclick = () => { try { localStorage.removeItem(claveBorrador()); } catch (e) { } abrir(); };
+    history.replaceState(null, "", "?p=" + encodeURIComponent(s.base.replace("https://", "") + "/" + slug + "/"));
+    $("editor").hidden = false; $("pub").hidden = false;
+    pintaForm(); previa(); estado();
+  } catch (e) { out.innerHTML = `<div class="av mal">No se pudo abrir: ${esc(e.message || e)}</div>`; }
+}
+
+/* ============ formulario ============ */
+let tPrev = 0;
+function cambio(redibujar) { clearTimeout(tPrev); tPrev = setTimeout(previa, 350); try { localStorage.setItem(claveBorrador(), JSON.stringify({ D })); } catch (e) { } estado(); if (redibujar) pintaCanciones(); }
+function campo(obj, k, etq, ph, tipo) {
+  const w = el("div", "", `<label class="l">${etq}</label><input type="${tipo || "text"}" placeholder="${esc(ph || "")}">`), i = w.querySelector("input");
+  i.value = obj[k] == null ? "" : obj[k]; i.oninput = () => { obj[k] = i.value; cambio(); }; return w;
+}
+function leerImagen(file, max, cuadrada) {
+  return new Promise((ok, mal) => {
+    if (!file || !/^image\//.test(file.type)) return mal(new Error("Elige una imagen (JPG o PNG)."));
+    const im = new Image(), u = URL.createObjectURL(file);
+    im.onload = () => {
+      let sw = im.naturalWidth, sh = im.naturalHeight, sx = 0, sy = 0;
+      if (cuadrada) { const m = Math.min(sw, sh); sx = (sw - m) / 2; sy = (sh - m) / 2; sw = sh = m; }
+      const k = Math.min(1, max / sw), w = Math.round(sw * k), h = Math.round(sh * k);
+      const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d");
+      x.fillStyle = "#000"; x.fillRect(0, 0, w, h); x.drawImage(im, sx, sy, sw, sh, 0, 0, w, h); URL.revokeObjectURL(u);
+      ok(c.toDataURL("image/jpeg", .85));
+    };
+    im.onerror = () => { URL.revokeObjectURL(u); mal(new Error("No se pudo leer esa imagen.")); };
+    im.src = u;
+  });
+}
+const verImg = v => !v ? "" : /^(data:|https?:)/.test(v) ? v : base() + v;
+function campoImagen(obj, k, etq, max, cuadrada, redonda, alCambiar) {
+  const w = el("div", "", `<label class="l">${etq}</label><div class="img"><span class="m${redonda ? " r" : ""}"></span><div><label class="btn ch">Cambiar foto<input type="file" accept="image/*" hidden></label> <button class="btn ch" data-q>Quitar</button></div></div>`);
+  const m = w.querySelector(".m"), pinta = () => { m.style.backgroundImage = obj[k] ? `url("${verImg(obj[k])}")` : ""; }; pinta();
+  w.querySelector("input").onchange = async e => { try { obj[k] = await leerImagen(e.target.files[0], max, cuadrada); pinta(); cambio(); if (alCambiar) alCambiar(); } catch (er) { alert(er.message); } e.target.value = ""; };
+  w.querySelector("[data-q]").onclick = () => { obj[k] = ""; pinta(); cambio(); if (alCambiar) alCambiar(); };
+  return w;
+}
+function deslizador(k, etq, izq, der) {
+  const w = el("div", "", `<label class="l">${etq} <span></span></label><input type="range" min="0" max="100" step="1"><div class="ayuda" style="display:flex;justify-content:space-between"><span>${izq}</span><span>${der}</span></div>`), i = w.querySelector("input");
+  i.value = D[k] == null ? 50 : D[k]; i.oninput = () => { D[k] = +i.value; cambio(); }; return w;
+}
+function pintaForm() {
+  const f = $("form"); f.innerHTML = "";
+  const c1 = el("div", "caja", "<h2>Datos del artista</h2>");
+  const d1 = el("div", "dos"); d1.append(campo(D, "nombre", "Nombre artístico", "RzRuiz"), campo(D, "kicker", "Línea de arriba", "Cantante mexicano"));
+  const d2 = el("div", "dos"); d2.append(campo(D, "frase", "Frase en cursiva", "todas sus canciones"), campo(D, "desde", "Activo desde (año)", "2024"));
+  const g = el("div", "", `<label class="l">Géneros <span>(separados por coma)</span></label><input type="text" placeholder="Trap, Urbano, México">`), gi = g.querySelector("input");
+  gi.value = (D.generos || []).join(", "); gi.oninput = () => { D.generos = gi.value.split(",").map(x => x.trim()).filter(Boolean); cambio(); };
+  const v = el("label", "l", `<input type="checkbox"> Mostrar insignia de verificado`), vi = v.querySelector("input"); vi.checked = !!D.verificado; vi.onchange = () => { D.verificado = vi.checked; cambio(); };
+  c1.append(d1, d2, g, v); f.append(c1);
+
+  const c2 = el("div", "caja", "<h2>Fotos</h2>");
+  c2.append(campoImagen(D, "portada", "Foto de portada (la grande de arriba)", 1200, false, false),
+    deslizador("portadaX", "Mover la portada a los lados", "← más a la izquierda", "más a la derecha →"),
+    deslizador("portadaY", "Mover la portada arriba / abajo", "↑ arriba", "abajo ↓"),
+    el("div", "ayuda", "Mueve la foto para que el disco que gira no tape al artista."),
+    campoImagen(D, "avatar", "Foto de perfil (círculo)", 480, true, true));
+  f.append(c2);
+
+  const c3 = el("div", "caja", "<h2>Enlaces <small>deja vacío lo que no tenga</small></h2>");
+  [["spotify", "Spotify (perfil del artista)", "https://open.spotify.com/artist/…"], ["apple", "Apple Music (perfil del artista)", "https://music.apple.com/mx/artist/…"], ["instagram", "Instagram", "https://www.instagram.com/…"], ["youtube", "YouTube", "https://www.youtube.com/@…"], ["tiktok", "TikTok", "https://www.tiktok.com/@…"], ["whatsapp", "WhatsApp", "https://wa.me/52…"]]
+    .forEach(([k, n, ph]) => c3.append(campo(D.enlaces, k, n, ph, "url")));
+  f.append(c3);
+
+  const c4 = el("div", "caja", `<h2>Canciones <small id="ncan"></small></h2><div class="fila" style="margin-bottom:10px"><button class="btn" id="bmas">+ Añadir canción</button><button class="btn" id="bapple">Traer canciones nuevas de Apple Music</button></div><div id="eapple"></div><div id="lcan"></div><div class="ayuda">El orden de aquí es el orden de la rocola (A1, A2, A3…).</div>`);
+  f.append(c4);
+  $("bmas").onclick = () => { D.canciones.unshift({ t: "", s: "", img: "", apple: "", spotify: "", youtube: "", preview: "", nuevo: true }); abiertos = new Set([D.canciones[0]]); cambio(true); };
+  $("bapple").onclick = traerApple;
+
+  const c5 = el("div", "caja", `<h2>Clave de GitHub <small>para poder publicar</small></h2><div id="eclave"></div><label class="l">Pegar una clave nueva</label><div class="fila"><input id="tk" type="password" placeholder="github_pat_…" autocomplete="off" style="flex:1"><button class="btn" id="btk">Probar y guardar</button></div>
+  <div class="ayuda">Se crea en GitHub → Settings → Developer settings → Fine-grained tokens. En “Repository access” elige <b>${esc(S.repo)}</b> y en permisos pon <b>Contents: Read and write</b>. Se guarda solo en este navegador.</div>`);
+  f.append(c5); pintaClave();
+  $("btk").onclick = async () => {
+    const t = $("tk").value.replace(/\s+/g, ""); if (!t) return;
+    $("eclave").innerHTML = `<div class="av info">Probando…</div>`;
+    try { const r = await fetch(`https://api.github.com/repos/${OWNER}/${S.repo}`, { headers: { Accept: "application/vnd.github+json", Authorization: "Bearer " + t }, cache: "no-store" });
+      if (!r.ok) throw new Error(r.status === 401 ? "GitHub no acepta esa clave (venció o está mal copiada)." : "Esa clave no puede ver el repositorio " + S.repo + ". Agrégalo en “Repository access”.");
+      localStorage.setItem(CLAVE, t); $("tk").value = ""; pintaClave(true);
+    } catch (e) { $("eclave").innerHTML = `<div class="av mal">${esc(e.message)}</div>`; }
+  };
+  pintaCanciones();
+}
+function pintaClave(recien) { $("eclave").innerHTML = token() ? `<div class="av ok">${recien ? "Clave guardada. " : ""}Hay una clave guardada en este navegador.</div>` : `<div class="av">Todavía no hay clave en este navegador. Sin ella puedes editar y ver la vista previa, pero no publicar.</div>`; estado(); }
+const cod = i => String.fromCharCode(65 + Math.floor(i / 5) % 26) + (i % 5 + 1);
+function pintaCanciones() {
+  const L = $("lcan"); if (!L) return; L.innerHTML = ""; $("ncan").textContent = D.canciones.length + (D.canciones.length === 1 ? " canción" : " canciones");
+  D.canciones.forEach((c, i) => {
+    const w = el("div", "can"), ab = abiertos.has(c);
+    const cab = el("div", "cab", `<span class="cod">${cod(i)}</span><span class="m"></span><div class="t"><b></b><small></small></div><button class="ico" title="Subir" aria-label="Subir">↑</button><button class="ico" title="Bajar" aria-label="Bajar">↓</button><button class="ico" title="Eliminar" aria-label="Eliminar">✕</button>`);
+    const m = cab.querySelector(".m"), tb = cab.querySelector("b"), ts = cab.querySelector("small");
+    const pc = () => { m.style.backgroundImage = c.img ? `url("${verImg(c.img)}")` : ""; tb.textContent = c.t || "(sin título)"; ts.textContent = c.s || ""; }; pc();
+    const [bu, bd, bx] = cab.querySelectorAll(".ico");
+    bu.onclick = () => { if (i > 0) { D.canciones.splice(i - 1, 0, D.canciones.splice(i, 1)[0]); cambio(true); } };
+    bd.onclick = () => { if (i < D.canciones.length - 1) { D.canciones.splice(i + 1, 0, D.canciones.splice(i, 1)[0]); cambio(true); } };
+    bx.onclick = () => { if (confirm(`¿Quitar “${c.t || "esta canción"}” del perfil?`)) { D.canciones.splice(i, 1); cambio(true); } };
+    cab.querySelector(".t").onclick = () => { ab ? abiertos.delete(c) : abiertos.add(c); pintaCanciones(); };
+    w.append(cab);
+    if (ab) {
+      const cu = el("div", "cu"), d = el("div", "dos");
+      d.append(campo(c, "t", "Título", "Nombre de la canción"), campo(c, "s", "Subtítulo", "feat. … · 2026"));
+      d.querySelectorAll("input").forEach(x => x.addEventListener("input", pc));
+      const d2 = el("div", "dos"); d2.append(campo(c, "apple", "Enlace de Apple Music", "https://music.apple.com/…", "url"), campo(c, "spotify", "Enlace de Spotify", "https://open.spotify.com/track/…", "url"));
+      const d3 = el("div", "dos"); d3.append(campo(c, "youtube", "Enlace de YouTube", "https://youtu.be/…", "url"), campo(c, "preview", "Muestra de audio (30 s)", "se llena sola desde Apple Music", "url"));
+      const n = el("label", "l", `<input type="checkbox"> Marcar como “Nuevo”`), ni = n.querySelector("input"); ni.checked = !!c.nuevo; ni.onchange = () => { c.nuevo = ni.checked; cambio(); };
+      cu.append(d, campoImagen(c, "img", "Portada de la canción", 400, true, false, pc), d2, d3, el("div", "ayuda", "Si dejas vacío Spotify o YouTube, el botón abre la búsqueda de la canción."), n);
+      w.append(cu);
+    }
+    L.append(w);
+  });
+}
+
+/* ============ Apple Music (lista pública de canciones del artista) ============ */
+function jsonp(u) { return new Promise((ok, mal) => { const n = "cb" + Date.now() + Math.floor(Math.random() * 1e4), s = document.createElement("script"); const t = setTimeout(() => { fin(); mal(new Error("Apple Music no respondió.")); }, 15000); function fin() { clearTimeout(t); delete window[n]; s.remove(); } window[n] = d => { fin(); ok(d); }; s.onerror = () => { fin(); mal(new Error("No se pudo consultar Apple Music.")); }; s.src = u + "&callback=" + n; document.head.append(s); }); }
+const idPista = u => (String(u || "").match(/[?&]i=(\d+)/) || [])[1] || "";
+const norma = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\(.*?\)/g, "").replace(/[^a-z0-9]+/g, "");
+function deApple(r, artista) {
+  let t = r.trackName || "", feat = ""; const m = t.match(/\s*\((feat\.[^)]*)\)/i); if (m) { feat = m[1]; t = (t.slice(0, m.index) + t.slice(m.index + m[0].length)).trim(); }
+  const album = String(r.collectionName || "").replace(/\s*-\s*(Single|EP)$/i, ""), anio = String(r.releaseDate || "").slice(0, 4), suelto = (r.trackCount || 1) === 1, p = [];
+  if (!suelto) p.push(album); if (feat) p.push(feat); else if (r.artistName && norma(r.artistName) !== norma(artista)) p.push("con " + r.artistName);
+  if (suelto && !p.length) p.push("Sencillo"); if (anio) p.push(anio);
+  return { t, s: p.join(" · "), img: String(r.artworkUrl100 || "").replace("100x100bb", "400x400bb"), apple: String(r.trackViewUrl || "").replace(/[?&]uo=\d+/, ""), spotify: "", youtube: "", preview: r.previewUrl || "", nuevo: true, _f: r.releaseDate || "" };
+}
+async function traerApple() {
+  const out = $("eapple"), id = (String(D.enlaces.apple || "").match(/\/artist\/[^/]*\/(\d+)|\/artist\/(\d+)/) || []).slice(1).find(Boolean) || D.appleId;
+  if (!id) { out.innerHTML = `<div class="av">Primero pon el enlace del artista en Apple Music (en “Enlaces”).</div>`; return; }
+  out.innerHTML = `<div class="av info">Buscando en Apple Music…</div>`;
+  try {
+    const j = await jsonp(`https://itunes.apple.com/lookup?id=${id}&entity=song&country=mx&limit=200`);
+    const pistas = (j.results || []).filter(r => r.wrapperType === "track" && r.kind === "song");
+    const ids = new Set(D.canciones.map(c => idPista(c.apple)).filter(Boolean)), nombres = new Set(D.canciones.map(c => norma(c.t)));
+    let nuevas = pistas.filter(r => !ids.has(String(r.trackId)) && !nombres.has(norma(r.trackName))).map(r => deApple(r, D.nombre));
+    nuevas.sort((a, b) => a._f < b._f ? 1 : -1); nuevas.forEach(x => delete x._f);
+    let muestras = 0; D.canciones.forEach(c => { if (!c.preview) { const r = pistas.find(r => String(r.trackId) === idPista(c.apple) || norma(r.trackName) === norma(c.t)); if (r && r.previewUrl) { c.preview = r.previewUrl; muestras++; } } });
+    D.appleId = String(id);
+    if (!nuevas.length && !muestras) { out.innerHTML = `<div class="av ok">Ya tienes todas las canciones que aparecen en Apple Music (${pistas.length}).</div>`; return; }
+    D.canciones = nuevas.concat(D.canciones); cambio(true);
+    out.innerHTML = `<div class="av ok">${nuevas.length ? `Se agregaron ${nuevas.length} canciones nuevas al principio: ${nuevas.map(x => esc(x.t)).join(", ")}. ` : ""}${muestras ? `Se completó la muestra de audio de ${muestras}. ` : ""}Revisa y presiona Publicar.</div>`;
+  } catch (e) { out.innerHTML = `<div class="av mal">${esc(e.message)}</div>`; }
+}
+
+/* ============ vista previa ============ */
+function htmlFinal(datos, paraPrevia) {
+  const nombre = datos.nombre || "", k = datos.kicker || "", desc = (k ? nombre + " — " + k + ". " : nombre + ". ") + "Escucha todas sus canciones y síguelo en sus redes.";
+  const abs = u => !u ? "" : /^https?:/.test(u) ? u : /^data:/.test(u) ? "" : base() + u;
+  const rep = { "{{TITULO}}": nombre + (k ? " · " + k : ""), "{{NOMBRE}}": nombre, "{{DESC}}": desc, "{{OG_IMG}}": abs(datos.portada || datos.avatar), "{{ICONO}}": /^data:/.test(datos.avatar || "") ? "" : (datos.avatar || "") };
+  let h = PLANTILLA; for (const t in rep) h = h.split(t).join(esc(rep[t]));
+  if (paraPrevia) h = h.replace("<head>", () => `<head><base href="${esc(base())}"><style>.fondo{background-image:url("${AQUI}img/fondo.jpg")!important}.disco,.rec{background-image:url("${AQUI}img/disco.jpg")!important}</style><script>window.__PREVIA=${JSON.stringify(datos).replace(/</g, "\\u003c")};<\/script>`);
+  return h;
+}
+function previa() { if (!D) return; const m = $("marco"); let y = 0; try { y = m.contentWindow.scrollY || 0; } catch (e) { } m.onload = () => { try { m.contentWindow.scrollTo(0, y); } catch (e) { } }; m.srcdoc = htmlFinal(D, true); }
+$("verp").onclick = () => $("previa").classList.add("abierta"); $("cerrarp").onclick = () => $("previa").classList.remove("abierta");
+
+/* ============ publicar ============ */
+const hayCambios = () => JSON.stringify(D) !== PUBLICADO;
+function estado(html) {
+  if (html) { $("est").innerHTML = html; return; }
+  if (!D) return;
+  $("est").innerHTML = (hayCambios() ? "<b>Tienes cambios sin publicar.</b> " : "Todo está publicado. ") + `<a href="${esc(base())}" target="_blank" rel="noopener">${esc(base().replace("https://", ""))}</a>`;
+  $("bpub").disabled = false;
+}
+async function api(ruta, opt = {}) {
+  const r = await fetch("https://api.github.com" + ruta, { ...opt, cache: "no-store", headers: { Accept: "application/vnd.github+json", Authorization: "Bearer " + token(), "X-GitHub-Api-Version": "2022-11-28", ...(opt.body ? { "Content-Type": "application/json" } : {}) } });
+  if (!r.ok) { const e = new Error("GitHub " + r.status); e.status = r.status; try { e.detalle = (await r.json()).message; } catch (x) { } throw e; }
+  return r.status === 204 ? null : r.json();
+}
+const aBytes = dataUrl => { const b = atob(dataUrl.split(",")[1]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
+const aB64 = u => { let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+async function shaGit(u) { const cab = new TextEncoder().encode("blob " + u.length + "\0"), t = new Uint8Array(cab.length + u.length); t.set(cab); t.set(u, cab.length); return [...new Uint8Array(await crypto.subtle.digest("SHA-1", t))].map(b => b.toString(16).padStart(2, "0")).join(""); }
+async function publicar(intento = 1) {
+  if (!token()) { estado(`<b style="color:var(--mal)">Falta la clave de GitHub.</b> Pégala abajo, en “Clave de GitHub”.`); const t = $("tk"); if (t) t.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+  if (!String(D.nombre || "").trim()) { estado(`<b style="color:var(--mal)">Falta el nombre artístico.</b>`); return; }
+  const b = $("bpub"); b.disabled = true; const dice = t => estado("⏳ " + t);
+  try {
+    dice("Preparando archivos…");
+    const enc = new TextEncoder(), archivos = new Map(), salida = JSON.parse(JSON.stringify(D));
+    /* las fotos nuevas (data:) se guardan como archivos en img/ */
+    const guarda = async (obj, k, pref) => { const v = obj[k]; if (/^data:image\//.test(v || "")) { const u = aBytes(v), n = `img/${pref}-${(await shaGit(u)).slice(0, 10)}.jpg`; archivos.set(n, u); obj[k] = n; } };
+    await guarda(salida, "portada", "portada"); await guarda(salida, "avatar", "perfil");
+    for (const c of salida.canciones) { await guarda(c, "img", "cancion"); delete c._f; }
+    salida.app = "perfil-artista"; salida.v = 1;
+    const jsonTxt = JSON.stringify(salida, null, 1);
+    archivos.set("datos.json", enc.encode(jsonTxt)); archivos.set("index.html", enc.encode(htmlFinal(salida, false)));
+    for (const f of ["img/disco.jpg", "img/fondo.jpg"]) { const r = await fetch(AQUI + f); if (!r.ok) throw new Error("No se pudo leer " + f); archivos.set(f, new Uint8Array(await r.arrayBuffer())); }
+    dice("Conectando con GitHub…");
+    const R = `/repos/${OWNER}/${S.repo}`, ref = await api(`${R}/git/ref/heads/${RAMA}`), com = await api(`${R}/git/commits/${ref.object.sha}`), arbol = await api(`${R}/git/trees/${com.tree.sha}?recursive=1`);
+    const hay = new Map(arbol.tree.filter(x => x.type === "blob" && x.path.startsWith(SLUG + "/")).map(x => [x.path.slice(SLUG.length + 1), x.sha]));
+    if (hay.has("index.html") && !hay.has("datos.json")) throw new Error("Esa dirección ya la usa otra página del sitio. Abre el perfil con otro nombre.");
+    const entradas = []; let n = 0;
+    for (const [ruta, bytes] of archivos) {
+      if (hay.get(ruta) === await shaGit(bytes)) continue;
+      dice(`Subiendo ${++n}…`);
+      const bl = await api(`${R}/git/blobs`, { method: "POST", body: JSON.stringify({ content: aB64(bytes), encoding: "base64" }) });
+      entradas.push({ path: SLUG + "/" + ruta, mode: "100644", type: "blob", sha: bl.sha });
+    }
+    /* quitar fotos de este perfil que ya no se usan */
+    const usadas = new Set([salida.portada, salida.avatar, ...salida.canciones.map(c => c.img), "img/disco.jpg", "img/fondo.jpg"]);
+    for (const ruta of hay.keys()) if (ruta.startsWith("img/") && !usadas.has(ruta) && !archivos.has(ruta)) entradas.push({ path: SLUG + "/" + ruta, mode: "100644", type: "blob", sha: null });
+    if (entradas.length) {
+      const nuevoArbol = await api(`${R}/git/trees`, { method: "POST", body: JSON.stringify({ base_tree: com.tree.sha, tree: entradas }) });
+      const nc = await api(`${R}/git/commits`, { method: "POST", body: JSON.stringify({ message: `Perfil de artista: ${salida.nombre} (${SLUG})`, tree: nuevoArbol.sha, parents: [ref.object.sha] }) });
+      try { await api(`${R}/git/refs/heads/${RAMA}`, { method: "PATCH", body: JSON.stringify({ sha: nc.sha }) }); }
+      catch (e) { if (e.status === 422 && intento < 3) return publicar(intento + 1); throw e; }
+    }
+    D = salida; PUBLICADO = JSON.stringify(D); NUEVO = false; try { localStorage.removeItem(claveBorrador()); } catch (e) { }
+    pintaForm(); previa();
+    if (!entradas.length) { estado(`No había cambios que publicar. <a href="${esc(base())}" target="_blank" rel="noopener">Abrir la página</a>`); return; }
+    /* esperar a que el cambio esté en línea */
+    for (let i = 0; i < 40; i++) {
+      dice("Publicado. Esperando a que aparezca en línea (1 a 2 minutos)…");
+      await new Promise(r => setTimeout(r, i ? 5000 : 1500));
+      try { const r = await fetch(base() + "datos.json?v=" + Date.now(), { cache: "no-store" }); if (r.ok && JSON.stringify(await r.json()) === PUBLICADO) { estado(`<b style="color:var(--ok)">✓ Ya está en línea.</b> <a href="${esc(base())}" target="_blank" rel="noopener">Abrir ${esc(base().replace("https://", ""))}</a>`); return; } } catch (e) { }
+    }
+    estado(`Publicado. GitHub está tardando en mostrarlo; revisa en unos minutos: <a href="${esc(base())}" target="_blank" rel="noopener">abrir la página</a>`);
+  } catch (e) {
+    const m = e.status === 401 ? "GitHub no acepta la clave: venció o está mal copiada. Crea una nueva y pégala abajo."
+      : e.status === 403 || e.status === 404 ? `La clave no tiene permiso para escribir en el repositorio ${S.repo}. Agrégalo en “Repository access” con Contents: Read and write.`
+      : e.status ? `GitHub respondió ${e.status}${e.detalle ? ": " + e.detalle : ""}.` : (e.message || String(e));
+    estado(`<b style="color:var(--mal)">No se publicó.</b> ${esc(m)}`);
+  } finally { b.disabled = false; }
+}
+$("bpub").onclick = () => publicar();
+addEventListener("beforeunload", e => { if (D && hayCambios()) { try { localStorage.setItem(claveBorrador(), JSON.stringify({ D })); } catch (x) { } } });
+</script>
+</body>
+</html>
