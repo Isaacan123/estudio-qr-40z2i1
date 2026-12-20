@@ -103,6 +103,10 @@ const el = (t, cls, html) => { const e = document.createElement(t); if (cls) e.c
 const VACIO = () => ({ app: "perfil-artista", v: 1, nombre: "", kicker: "", frase: "todas sus canciones", generos: [], verificado: false, desde: String(new Date().getFullYear()), portada: "", portadaX: 50, portadaY: 18, avatar: "", appleId: "", enlaces: { spotify: "", apple: "", instagram: "", youtube: "", tiktok: "", whatsapp: "" }, canciones: [] });
 
 let S = null, SLUG = "", D = null, PUBLICADO = "", PLANTILLA = "", NUEVO = false, abiertos = new Set();
+const PLANTILLAS = { rocola: { n: "Rocola (disco holográfico)", f: "plantilla.html", img: ["img/disco.jpg", "img/fondo.jpg"] }, felino: { n: "Felino (pantera, carrusel y panel futurista)", f: "plantilla-felino.html", img: ["img/felino-fondo.jpg"] } };
+const PL = () => PLANTILLAS[D && D.plantilla] || PLANTILLAS.rocola;
+const cachePl = {};
+async function cargaPlantilla() { const f = PL().f; if (!cachePl[f]) { const r = await fetch(AQUI + f + "?v=" + Date.now(), { cache: "no-store" }); if (!r.ok) throw new Error("No se pudo cargar la plantilla"); cachePl[f] = await r.text(); } PLANTILLA = cachePl[f]; }
 const base = () => S.base + "/" + SLUG + "/";
 const token = () => { try { return localStorage.getItem(CLAVE) || sessionStorage.getItem(CLAVE) || ""; } catch (e) { return ""; } };
 const claveBorrador = () => "artista:borrador:" + S.id + "/" + SLUG;
@@ -129,7 +133,6 @@ async function abrir() {
   if (RESERVADOS.includes(slug)) { out.innerHTML = `<div class="av mal">Ese nombre está reservado. Usa otro.</div>`; return; }
   out.innerHTML = `<div class="av info">Abriendo…</div>`;
   try {
-    if (!PLANTILLA) PLANTILLA = await (await fetch(AQUI + "plantilla.html?v=" + Date.now(), { cache: "no-store" })).text();
     const u = s.base + "/" + slug + "/";
     let j = null, existe = false;
     try { const r = await fetch(u + "datos.json?v=" + Date.now(), { cache: "no-store" }); if (r.ok) j = await r.json(); } catch (e) { }
@@ -142,6 +145,7 @@ async function abrir() {
     PUBLICADO = j ? JSON.stringify(j) : "";
     let aviso = NUEVO ? `<div class="av info">Perfil nuevo. Llena los datos y presiona <b>Publicar</b> para crear ${esc(u.replace("https://", ""))}</div>` : "";
     try { const b = JSON.parse(localStorage.getItem(claveBorrador()) || "null"); if (b && b.D && JSON.stringify(b.D) !== JSON.stringify(D)) { D = b.D; aviso = `<div class="av">Estás viendo cambios que guardaste aquí y no has publicado. <button class="btn ch" id="descartar">Descartar y ver lo publicado</button></div>`; } } catch (e) { }
+    await cargaPlantilla();
     out.innerHTML = aviso;
     const d = $("descartar"); if (d) d.onclick = () => { try { localStorage.removeItem(claveBorrador()); } catch (e) { } abrir(); };
     history.replaceState(null, "", "?p=" + encodeURIComponent(s.base.replace("https://", "") + "/" + slug + "/"));
@@ -193,7 +197,9 @@ function pintaForm() {
   const g = el("div", "", `<label class="l">Géneros <span>(separados por coma)</span></label><input type="text" placeholder="Trap, Urbano, México">`), gi = g.querySelector("input");
   gi.value = (D.generos || []).join(", "); gi.oninput = () => { D.generos = gi.value.split(",").map(x => x.trim()).filter(Boolean); cambio(); };
   const v = el("label", "l", `<input type="checkbox"> Mostrar insignia de verificado`), vi = v.querySelector("input"); vi.checked = !!D.verificado; vi.onchange = () => { D.verificado = vi.checked; cambio(); };
-  c1.append(d1, d2, g, v); f.append(c1);
+  const ps = el("div", "", `<label class="l">Diseño de la página</label><select>${Object.entries(PLANTILLAS).map(([k, x]) => `<option value="${k}">${esc(x.n)}</option>`).join("")}</select>`), pss = ps.querySelector("select");
+  pss.value = PLANTILLAS[D.plantilla] ? D.plantilla : "rocola"; pss.onchange = async () => { D.plantilla = pss.value; try { await cargaPlantilla(); } catch (e) { alert(e.message); } cambio(); };
+  c1.append(ps, d1, d2, g, v); f.append(c1);
 
   const c2 = el("div", "caja", "<h2>Fotos</h2>");
   c2.append(campoImagen(D, "portada", "Foto de portada (la grande de arriba)", 1200, false, false),
@@ -290,7 +296,7 @@ function htmlFinal(datos, paraPrevia) {
   const abs = u => !u ? "" : /^https?:/.test(u) ? u : /^data:/.test(u) ? "" : base() + u;
   const rep = { "{{TITULO}}": nombre + (k ? " · " + k : ""), "{{NOMBRE}}": nombre, "{{DESC}}": desc, "{{OG_IMG}}": abs(datos.portada || datos.avatar), "{{ICONO}}": /^data:/.test(datos.avatar || "") ? "" : (datos.avatar || "") };
   let h = PLANTILLA; for (const t in rep) h = h.split(t).join(esc(rep[t]));
-  if (paraPrevia) h = h.replace("<head>", () => `<head><base href="${esc(base())}"><style>.fondo{background-image:url("${AQUI}img/fondo.jpg")!important}.disco,.rec{background-image:url("${AQUI}img/disco.jpg")!important}</style><script>window.__PREVIA=${JSON.stringify(datos).replace(/</g, "\\u003c")};<\/script>`);
+  if (paraPrevia) h = h.replace("<head>", () => `<head><base href="${esc(base())}"><style>.fondo{background-image:url("${AQUI}img/fondo.jpg")!important}.disco,.rec{background-image:url("${AQUI}img/disco.jpg")!important}.piel{background-image:url("${AQUI}img/felino-fondo.jpg")!important}</style><script>window.__PREVIA=${JSON.stringify(datos).replace(/</g, "\\u003c")};<\/script>`);
   return h;
 }
 function previa() { if (!D) return; const m = $("marco"); let y = 0; try { y = m.contentWindow.scrollY || 0; } catch (e) { } m.onload = () => { try { m.contentWindow.scrollTo(0, y); } catch (e) { } }; m.srcdoc = htmlFinal(D, true); }
@@ -326,7 +332,7 @@ async function publicar(intento = 1) {
     salida.app = "perfil-artista"; salida.v = 1;
     const jsonTxt = JSON.stringify(salida, null, 1);
     archivos.set("datos.json", enc.encode(jsonTxt)); archivos.set("index.html", enc.encode(htmlFinal(salida, false)));
-    for (const f of ["img/disco.jpg", "img/fondo.jpg"]) { const r = await fetch(AQUI + f); if (!r.ok) throw new Error("No se pudo leer " + f); archivos.set(f, new Uint8Array(await r.arrayBuffer())); }
+    for (const f of PL().img) { const r = await fetch(AQUI + f); if (!r.ok) throw new Error("No se pudo leer " + f); archivos.set(f, new Uint8Array(await r.arrayBuffer())); }
     dice("Conectando con GitHub…");
     const R = `/repos/${OWNER}/${S.repo}`, ref = await api(`${R}/git/ref/heads/${RAMA}`), com = await api(`${R}/git/commits/${ref.object.sha}`), arbol = await api(`${R}/git/trees/${com.tree.sha}?recursive=1`);
     const hay = new Map(arbol.tree.filter(x => x.type === "blob" && x.path.startsWith(SLUG + "/")).map(x => [x.path.slice(SLUG.length + 1), x.sha]));
@@ -339,7 +345,7 @@ async function publicar(intento = 1) {
       entradas.push({ path: SLUG + "/" + ruta, mode: "100644", type: "blob", sha: bl.sha });
     }
     /* quitar fotos de este perfil que ya no se usan */
-    const usadas = new Set([salida.portada, salida.avatar, ...salida.canciones.map(c => c.img), "img/disco.jpg", "img/fondo.jpg"]);
+    const usadas = new Set([salida.portada, salida.avatar, ...salida.canciones.map(c => c.img), ...PL().img, "img/qr.png"]);
     for (const ruta of hay.keys()) if (ruta.startsWith("img/") && !usadas.has(ruta) && !archivos.has(ruta)) entradas.push({ path: SLUG + "/" + ruta, mode: "100644", type: "blob", sha: null });
     if (entradas.length) {
       const nuevoArbol = await api(`${R}/git/trees`, { method: "POST", body: JSON.stringify({ base_tree: com.tree.sha, tree: entradas }) });
